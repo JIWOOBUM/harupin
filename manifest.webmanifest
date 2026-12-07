@@ -1,0 +1,20 @@
+{
+  "name": "하루핀",
+  "short_name": "하루핀",
+  "description": "지도 위에 남기는 나의 하루 — 자동 출퇴근, 번 돈, 쓴 돈",
+  "lang": "ko",
+  "start_url": "./?from=app",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FBF7F2",
+  "theme_color": "#F25A47",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "출근 기록", "short_name": "출근", "url": "./?act=checkin", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "퇴근 기록", "short_name": "퇴근", "url": "./?act=checkout", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}
