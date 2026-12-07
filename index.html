@@ -445,7 +445,7 @@ function loadKakao(key) {
 }
 async function startMap() {
   if (!CFG.m) { $('#mapMsg').textContent = '설정에서 카카오 JavaScript 키를 넣으면 지도가 보여요.'; return; }
-  try { await loadKakao(CFG.m); } catch { $('#mapMsg').textContent = '카카오 지도를 불러오지 못했어요. 카카오 개발자 사이트에서 JavaScript 키와 도메인(https://noonong-park.github.io)을 확인해 주세요.'; return; }
+  try { await loadKakao(CFG.m); } catch { $('#mapMsg').textContent = `카카오 지도를 불러오지 못했어요. 카카오 개발자 사이트에서 JavaScript 키와 도메인(${location.origin})을 확인해 주세요.`; return; }
   kakaoReady = true; $('#mapMsg').hidden = true;
   const c = hasPos(S.work) ? S.work : hasPos(S.home) ? S.home : { lat: 37.5662, lng: 126.9784 };
   map = new kakao.maps.Map($('#map'), { center: new kakao.maps.LatLng(c.lat, c.lng), level: 6 });
@@ -861,8 +861,8 @@ $('#places').addEventListener('click', async (e) => {
       const run = async () => {
         const q = el.querySelector('#sQ').value.trim(); if (!q) return;
         el.querySelector('#sRes').innerHTML = '<p>찾는 중…</p>';
-        const list = await searchPlaces(q, GPS || S.work || S.home);
-        el.querySelector('#sRes').innerHTML = list.length ? list.slice(0, 8).map((p, i) => `<button class="res" data-i="${i}"><b>${esc(p.place_name)}</b><small>${esc(p.road_address_name || p.address_name || '')}</small></button>`).join('') : '<p>찾지 못했어요. 다른 이름으로 찾아 보세요.</p>';
+        const list = await searchPlaces(q, null);
+        el.querySelector('#sRes').innerHTML = list.length ? list.slice(0, 8).map((p, i) => `<button class="res" data-i="${i}"><b>${esc(p.place_name)}</b><small>${esc(p.road_address_name || p.address_name || '')}</small></button>`).join('') : '<p>찾지 못했어요. 다른 이름으로 찾거나 ‘지도에서 고르기’를 써 보세요.</p>';
         el.querySelector('#sRes').onclick = (ev) => { const r = ev.target.closest('[data-i]'); if (!r) return; const p = list[Number(r.dataset.i)]; S[k].q = q; closeSheet(); savePlace(k, Number(p.y), Number(p.x)); };
       };
       el.querySelector('#sForm').addEventListener('submit', (ev) => { ev.preventDefault(); run(); });
