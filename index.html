@@ -30,6 +30,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .logo .dot{width:34px;height:34px;border-radius:50%;background:var(--coral);display:grid;place-items:center;color:#fff;font-size:18px}
 .gps{margin-left:auto;display:flex;align-items:center;gap:6px;min-height:38px;padding:5px 12px 5px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13.5px;font-weight:600}
 .gps .ic{font-size:19px;color:var(--sub)}.gps.on .ic{color:var(--mint)}.gps span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gear{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--sub);display:grid;place-items:center;font-size:22px}
+.gear[aria-current=page]{color:var(--coral);border-color:var(--coral);background:var(--coralSoft)}
 .banner{margin:0 12px 10px;padding:10px 14px;border-radius:14px;background:var(--sunSoft);font-size:14px;font-weight:600;display:flex;gap:10px;align-items:center}
 .banner button{margin-left:auto;border:0;background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 12px;font-weight:800;font-size:13px;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -192,6 +194,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 <header class="top">
   <div class="logo"><span class="dot"><svg class="ic"><use href="#i-map"/></svg></span>하루핀</div>
   <button class="gps" id="gps" aria-label="내 위치 다시 확인"><svg class="ic"><use href="#i-map"/></svg><span id="gpsText">위치 확인 중…</span></button>
+  <button class="gear" id="bSet" aria-label="설정"><svg class="ic"><use href="#i-gear"/></svg></button>
 </header>
 <div class="banner" id="banner" role="status" hidden><span id="bannerText"></span><button id="bannerBtn" hidden></button></div>
 
@@ -263,6 +266,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .picking button{margin-left:auto;border:0;border-radius:12px;padding:6px 12px;background:var(--bg);color:var(--ink);font-weight:800}
 </style>
 <section class="view" id="v-map">
+  <div class="eve" id="eve" hidden><button type="button" class="evego" id="eveGo"><svg class="ic mo"><use href="#i-moon"/></svg><span class="et"><b>오늘 하루 다시 볼까요?</b><small id="eveSub">다녀온 곳을 따라가고, 끝에 거울 일기가 나와요</small></span><span class="pl"><svg class="ic"><use href="#i-play"/></svg></span></button><button type="button" class="evex" id="eveX" aria-label="오늘은 그만 보기"><svg class="ic"><use href="#i-x"/></svg></button></div>
   <div class="mapwrap" id="mapwrap">
     <div id="map" role="application" aria-label="카카오 지도: 집, 자주 가는 곳, 오늘 다녀간 곳, 지금 내 위치"></div>
     <div class="mapmsg" id="mapMsg">지도를 불러오는 중…</div>
@@ -274,22 +278,24 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
   </div>
 
 <style>
-.mirror{margin:12px 12px 0;padding:12px 14px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
-.mtop{display:flex;align-items:center;gap:10px}
-.mic{width:42px;height:42px;border-radius:14px;background:var(--mintSoft);color:var(--mint);display:grid;place-items:center;font-size:22px;flex:none}
-.mtx{flex:1;line-height:1.25}.mtx small{display:block;font-size:12.5px;font-weight:700;color:var(--sub)}.mtx b{font-size:17px}
-.mplay{display:flex;align-items:center;gap:6px;border:0;border-radius:22px;background:var(--ink);color:var(--bg);font-weight:800;font-size:13.5px;padding:8px 14px 8px 11px;min-height:44px;flex:none}
-.mplay .ic{font-size:15px}.mplay:disabled{opacity:.45;cursor:default}
-.steps{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none}.steps::-webkit-scrollbar{display:none}
-.step{flex:none;display:flex;align-items:center;gap:5px;padding:5px 10px 5px 7px;border-radius:14px;background:var(--bg);font-size:12.5px;font-weight:700;white-space:nowrap}
-.step .ic{font-size:15px;color:var(--sub)}.step.now{background:var(--mintSoft);color:var(--mint)}.step.now .ic{color:var(--mint)}
-.step.plan{background:none;box-shadow:inset 0 0 0 1.5px var(--blue);color:var(--blue)}.step.plan .ic{color:var(--blue)}
+.eve{display:flex;align-items:stretch;margin:0 12px 10px;background:light-dark(#15213B,#26345C);color:#fff;border-radius:20px;box-shadow:0 8px 20px rgba(15,27,51,.2);animation:evein .35s ease-out}
+@keyframes evein{from{transform:translateY(-6px);opacity:0}}
+.evego{flex:1;display:flex;align-items:center;gap:12px;border:0;background:none;color:inherit;text-align:left;padding:10px 4px 10px 14px;min-height:60px;font-family:inherit;border-radius:20px 0 0 20px}
+.evego .mo{font-size:26px;color:#FFC857}
+.evego .et{flex:1;line-height:1.3}.evego b{display:block;font-size:15.5px}.evego small{display:block;font-size:12.5px;font-weight:600;opacity:.82;margin-top:1px;text-wrap:balance}
+.evego .pl{width:40px;height:40px;border-radius:50%;background:#FFC857;color:#15213B;display:grid;place-items:center;font-size:16px;flex:none}
+.evex{flex:none;width:44px;border:0;background:none;color:rgba(255,255,255,.7);display:grid;place-items:center;font-size:15px;border-radius:0 20px 20px 0}
+.mstrip{display:flex;align-items:center;gap:8px;margin:10px 12px 0}
+.mplay{display:flex;align-items:center;gap:5px;border:0;border-radius:20px;background:var(--ink);color:var(--bg);font-weight:800;font-size:13px;padding:0 13px 0 10px;min-height:40px;flex:none;white-space:nowrap;font-family:inherit}
+.mplay .ic{font-size:14px}.mplay.dim{opacity:.45}.mplay:disabled{opacity:.45;cursor:default}
+.steps{flex:1;display:flex;gap:6px;overflow-x:auto;padding:2px 0;scrollbar-width:none}.steps::-webkit-scrollbar{display:none}
+.step{flex:none;display:flex;align-items:center;gap:5px;padding:5px 10px 5px 7px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:12.5px;font-weight:700;white-space:nowrap}
+.step .ic{font-size:15px;color:var(--sub)}.step.now{background:var(--mintSoft);border-color:transparent;color:var(--mint)}.step.now .ic{color:var(--mint)}
+.step.plan{background:none;border:1.5px solid var(--blue);color:var(--blue)}.step.plan .ic{color:var(--blue)}
 </style>
-  <div class="mirror" id="mirror">
-    <div class="mtop"><span class="mic" id="mIcon"><svg class="ic"><use href="#i-home"/></svg></span>
-      <div class="mtx"><small>거울 속 나</small><b id="mState">-</b></div>
-      <button class="mplay" id="bReplay"><svg class="ic"><use href="#i-play"/></svg><span id="replayText">하루 다시 보기</span></button></div>
-    <div class="steps" id="mSteps" aria-label="오늘의 발자국"></div>
+  <div class="mstrip" id="mirror">
+    <button class="mplay" id="bReplay"><svg class="ic"><use href="#i-play"/></svg><span id="replayText">하루 다시 보기</span></button>
+    <div class="steps" id="mSteps" aria-label="거울 속 나의 오늘 발자국"></div>
   </div>
 
 <style>
@@ -312,7 +318,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .talk{display:flex;gap:8px;margin:14px 12px 0}
 .talk input{flex:1;height:50px;border-radius:25px;border:1px solid var(--line);background:var(--card);padding:0 18px;font-size:16px}
 .talk button{width:50px;height:50px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:22px;flex:none}
-.status{margin:8px 16px 0;font-size:13.5px;color:var(--sub)}
+.status{margin:8px 16px 0;font-size:13.5px;font-weight:600;color:var(--coralInk)}
 .list{margin:12px 12px 0;padding:6px 0;border-radius:24px;background:var(--card);border:1px solid var(--line)}
 .list h3,.panel h3{margin:10px 18px 4px;font-size:15px}
 .row{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:9px 18px;border:0;background:none;text-align:left;font-size:15px}
@@ -320,7 +326,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .row .ki{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none;background:var(--bg)}
 .row .tx{flex:1;line-height:1.3}.row .tx b{display:block;font-size:15px}.row .tx small{color:var(--sub);font-size:13px}
 .row .am{font-weight:800}
-.empty{padding:14px 18px 16px;color:var(--sub);font-size:14px}
+.empty{padding:14px 18px 16px;color:var(--sub);font-size:14px}.empty small{display:block;margin-top:4px;font-size:13px}
 </style>
   <div class="money">
     <div class="lab"><span id="heroLab">오늘 번 돈 (세후)</span><span class="live" id="live"><i></i><span id="liveText"></span></span></div>
@@ -333,7 +339,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
     <input id="talk" autocomplete="off" enterkeyhint="send" placeholder="예: 점심 국밥 9천 원" aria-label="말로 기록하기 (카드 결제 문자를 붙여넣어도 돼요)">
     <button aria-label="정리하기"><svg class="ic"><use href="#i-send"/></svg></button>
   </form>
-  <div class="status" id="status">키보드 마이크로 말하거나, 카드 결제 문자를 붙여넣어도 돼요.</div>
+  <div class="status" id="status" role="status" hidden></div>
   <div class="list"><h3 id="todayHead">오늘 기록</h3><div id="todayList"></div></div>
 </section>
 
@@ -353,22 +359,6 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .line input{flex:1;height:48px;border-radius:16px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px}
 .line button{width:48px;height:48px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:20px;flex:none}
 </style>
-<section class="view" id="v-money" hidden>
-  <h2 class="vtitle" id="mTitle">이번 달 돈</h2>
-  <div class="panel"><h3 id="dTitle">오늘의 하루</h3>
-    <div class="kv" id="dKV"></div>
-    <form class="line" id="lineForm"><input id="line" maxlength="80" placeholder="오늘 한 줄 (예: 비 오는 퇴근길)" aria-label="오늘 한 줄"><button aria-label="한 줄 저장"><svg class="ic"><use href="#i-check"/></svg></button></form>
-    <button class="wide soft" id="bCopy"><svg class="ic"><use href="#i-copy"/></svg>오늘 요약 복사</button>
-  </div>
-  <div class="panel">
-    <div class="kv" id="mKV"></div>
-    <p class="note" id="mInfo"></p>
-  </div>
-  <div class="panel"><h3>어디에 썼나요</h3><div class="bars" id="mBars"></div><p class="note" id="mClaim"></p></div>
-  <div class="panel"><h3>고정비</h3><div id="mFixed"></div>
-    <button class="wide" id="bExport"><svg class="ic"><use href="#i-download"/></svg>이번 달 기록 엑셀(CSV)로 받기</button>
-  </div>
-</section>
 
 <style>
 .lead{margin:-2px 18px 12px;color:var(--sub);font-size:14px}
@@ -378,7 +368,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .stat b{display:block;font-size:clamp(14px,4.2vw,16.5px);margin-top:4px}
 .stat small{display:block;font-size:12px;color:var(--sub);margin-top:3px}
 .stat .t{height:7px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.stat .t i{display:block;height:100%;background:var(--mint);border-radius:4px}
-.stat.lock{opacity:.55}.stat.lock .h .ic{color:var(--sub)}.stat.lock b{color:var(--sub);font-weight:700}
+.stats .stat:last-child:nth-child(odd){grid-column:1/-1}
 .future{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;align-items:end;padding:6px 14px 0}
 .future .who{display:flex;flex-direction:column;align-items:center;gap:2px}
 .future .who svg{width:50px;height:66px}
@@ -428,7 +418,9 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .dpanel .kv{padding:10px 0 0}
 .droute{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:10px 0 2px;font-size:13px;font-weight:700}
 .droute span{background:var(--bg);border-radius:10px;padding:3px 9px}.droute i{color:var(--sub);font-style:normal;font-weight:800}
-.ddiary{font-size:14.5px;line-height:1.65;color:var(--ink);background:var(--bg);border-radius:14px;padding:10px 12px;margin:10px 0 4px}
+.ddiary{font-size:14.5px;line-height:1.65;color:var(--ink);background:var(--bg);border-radius:14px;padding:10px 12px 4px;margin:10px 0 4px}.ddiary p{margin:0}
+.dline{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--blue);font-weight:800;font-size:13px;padding:4px 0;min-height:36px;font-family:inherit}.dline .ic{font-size:15px}
+.panel.cmoney{margin:12px 12px 0}.cmoney .note{margin:2px 0}
 .dplan{display:flex;align-items:center;gap:10px;width:100%;border:0;background:var(--blueSoft);border-radius:14px;padding:9px 12px;margin:8px 0 0;text-align:left;color:var(--ink);font-family:inherit;min-height:48px}
 .dplan b{display:block;font-size:14.5px}.dplan small{display:block;color:var(--sub);font-size:12.5px;font-weight:600}.dplan .ic{font-size:20px;color:var(--blue);flex:none}
 .dacts{display:flex;gap:6px;margin:12px 0 6px;flex-wrap:wrap}
@@ -442,22 +434,23 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
   <div class="cal" id="cal"><div class="cwk" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="cgrid" id="cGrid"></div></div>
   <div class="cup" id="cUp" hidden></div>
   <div class="dpanel" id="cDay"></div>
+  <div class="panel cmoney" id="cMoney" hidden><h3 id="cMoneyT">어디에 썼나요</h3><div class="bars" id="mBars"></div><div id="cNotes"></div></div>
 </section>
 <section class="view" id="v-grow" hidden>
-  <h2 class="vtitle">성장</h2>
-  <p class="lead">거울 속 나는 현실에서 한 만큼만 자라요. 버튼이나 돈으로는 키울 수 없어요.</p>
-  <div class="panel"><h3 id="gTitle">자라기</h3><div class="stats" id="gStats"></div><p class="note" id="gNote"></p></div>
+  <h2 class="vtitle">미래</h2>
+  <p class="lead">지금처럼 살면 어떤 내가 될까요? 거울 속 나는 현실에서 한 만큼만 자라요.</p>
   <div class="panel"><h3>미래의 나 · 지금처럼 살면</h3>
     <div class="future" id="gFuture"></div>
     <div class="chips yrs" id="gYears"><button type="button" class="chip" data-y="1" aria-pressed="false">1년 뒤</button><button type="button" class="chip" data-y="5" aria-pressed="false">5년 뒤</button><button type="button" class="chip" data-y="10" aria-pressed="true">10년 뒤</button></div>
     <p class="note" id="gFutNote"></p>
   </div>
-  <div class="panel"><h3>갈림길 · 하나만 바꾸면</h3>
+  <div class="panel" id="pFork"><h3>갈림길 · 하나만 바꾸면</h3>
     <div class="chips" id="gForks"></div>
     <div class="more"><label for="gMore">한 달에 더 아낄 돈</label><b class="num" id="gMoreV">0원</b></div>
     <input type="range" id="gMore" min="0" max="500000" step="10000" value="0">
     <div class="forkbox" id="gFork"></div>
   </div>
+  <div class="panel"><h3 id="gTitle">자라기</h3><div class="stats" id="gStats"></div><p class="note" id="gNote"></p></div>
 </section>
 
 <style>
@@ -484,27 +477,40 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .fx{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.7fr) 44px;gap:6px;align-items:center;margin-top:6px}
 .fx input{height:44px;padding:0 10px}
 .iconbtn{width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--sub);display:grid;place-items:center;font-size:18px}
+.sethead{display:flex;align-items:center;gap:8px;padding:10px 12px 8px}
+.sethead h2{margin:0;font-size:24px;font-weight:800;line-height:1.2}
+.sethead button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:24px;font-weight:800;line-height:1;font-family:inherit;flex:none}
+.more2{margin:18px 0 0;border-top:1px solid var(--line)}
+.more2 summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:56px;cursor:pointer}
+.more2 summary::-webkit-details-marker{display:none}
+.more2 summary b{font-size:15.5px;flex:none}.more2 summary small{flex:1;color:var(--sub);font-weight:600;font-size:12.5px;line-height:1.35;text-wrap:balance}
+.more2 summary::after{content:"›";flex:none;font-size:24px;font-weight:800;color:var(--sub);transform:rotate(90deg);transition:transform .2s}
+.more2[open] summary::after{transform:rotate(-90deg)}
 .conn{margin:0 12px 12px;padding:12px 16px;border-radius:18px;background:var(--mintSoft);font-size:14px;font-weight:600;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .conn button{margin-left:auto;border:0;border-radius:14px;padding:8px 12px;background:var(--card);font-weight:800;font-size:13px}
 </style>
 <section class="view" id="v-set" hidden>
-  <h2 class="vtitle">설정</h2>
-  <div class="conn"><span id="connText">수첩 연결됨</span><button id="bReconnect">연결 다시 하기</button></div>
+  <div class="sethead"><button type="button" id="setBack" aria-label="이전 화면으로">‹</button><h2>설정</h2></div>
   <div class="panel"><form class="form" id="setForm">
     <div id="pModeWrap"><h3 style="margin:4px 0 0">나의 하루</h3><div class="chips" id="sMode"></div></div>
     <label>거울 속 내 모습</label><div class="chips" id="sLook"></div>
     <h3 style="margin:16px 0 0" id="plTitle">집과 회사 (자동 출퇴근 기준)</h3>
     <div id="places"></div>
+    <div class="two">
+      <div data-m="work"><label for="sPay">월 실수령액 (원)</label><input id="sPay" inputmode="numeric"></div>
+      <div data-m="work"><label for="sPayday">월급날 (일)</label><input id="sPayday" inputmode="numeric"></div>
+      <div data-m="study rest"><label for="sMonthIn" id="lMonthIn">한 달 고정 수입 (원)</label><input id="sMonthIn" inputmode="numeric" placeholder="없으면 비워 두기"></div>
+      <div data-m="study"><label for="sWage">알바 시급 (원)</label><input id="sWage" inputmode="numeric" placeholder="없으면 비워 두기"></div>
+      <div data-m="study house rest"><label for="sBudget">한 달 생활비 (원)</label><input id="sBudget" inputmode="numeric" placeholder="없으면 비워 두기"></div>
+      <div data-m="house"><label for="sHourVal">살림 1시간의 값 (원)</label><input id="sHourVal" inputmode="numeric"></div>
+    </div>
+    <details class="more2" id="setMore"><summary><b>자세히</b><small id="moreSub"></small></summary>
     <div data-m="work study shop"><label>자동 기록 거리 (이 안에 들어오면 도착)</label>
     <div class="chips" id="sRadius"></div>
     <label id="lDays">근무 요일</label>
     <div class="days" id="sDays"></div>
     <div class="two"><div><label for="sStart" id="lStart">출근 시간</label><input id="sStart" type="time"></div><div><label for="sEnd" id="lEnd">퇴근 시간</label><input id="sEnd" type="time"></div></div>
     <div class="two"><div><label for="sLs">점심 시작</label><input id="sLs" type="time"></div><div><label for="sLe">점심 끝</label><input id="sLe" type="time"></div></div></div>
-    <div class="two" data-m="work"><div><label for="sPay">월 실수령액 (원)</label><input id="sPay" inputmode="numeric"></div><div><label for="sPayday">월급날 (일)</label><input id="sPayday" inputmode="numeric"></div></div>
-    <div class="two" data-m="study"><div><label for="sWage">알바 시급 (원)</label><input id="sWage" inputmode="numeric" placeholder="없으면 비워 두기"></div><div></div></div>
-    <div class="two" data-m="house"><div><label for="sHourVal">살림 1시간의 값 (원)</label><input id="sHourVal" inputmode="numeric"></div><div></div></div>
-    <div class="two" data-m="study house rest"><div><label for="sBudget">한 달 생활비 (원)</label><input id="sBudget" inputmode="numeric" placeholder="없으면 비워 두기"></div><div data-m="study rest"><label for="sMonthIn" id="lMonthIn">한 달 고정 수입 (원)</label><input id="sMonthIn" inputmode="numeric" placeholder="없으면 비워 두기"></div></div>
     <div class="two"><div data-m="work study shop"><label for="sFare">교통비 편도 (원)</label><input id="sFare" inputmode="numeric"></div><div><label for="sFood">한 달 식비 목표 (원)</label><input id="sFood" inputmode="numeric" placeholder="없으면 비워 두기"></div></div>
     <div class="two"><div><label for="sAge">올해 나이 (선택)</label><input id="sAge" inputmode="numeric" placeholder="미래의 나에 보여요"></div><div></div></div>
     <label>고정비 (월세·관리비·통신비·보험 등)</label>
@@ -513,15 +519,18 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
     <div data-m="work study shop"><label for="sHol" id="lHol">쉬는 날 (공휴일·회사 휴일, 줄마다 2027-02-16 처럼)</label>
     <textarea id="sHol"></textarea>
     <label class="toggle"><input type="checkbox" id="sPub">나라 공휴일(설·추석·대체공휴일)엔 쉬어요</label></div>
+    </details>
     <button class="wide" style="width:100%;margin:14px 0 4px">저장하기</button>
   </form></div>
   <div class="panel" id="pInvite" hidden><h3>친구에게 하루핀 보내기</h3>
     <p class="note">카카오톡으로 초대 링크를 보내요. 링크에는 지도를 여는 열쇠만 들어가고, 내 기록과 수첩 주소·비밀번호는 들어가지 않아요. 받은 사람의 기록은 그 사람 휴대폰에만 저장돼요.</p>
     <button type="button" class="wide" id="bInvite"><svg class="ic"><use href="#i-send"/></svg>초대 링크 보내기</button></div>
-  <div class="panel" id="pBackup" hidden><h3>휴대폰을 바꿀 때 (백업)</h3>
-    <p class="note">기록은 이 휴대폰 안에만 있어요. 백업 파일을 만들어 두면 새 휴대폰에서 그대로 불러올 수 있어요.</p>
-    <div class="acts2" style="padding:0 14px"><button type="button" class="wide soft" id="bBackup"><svg class="ic"><use href="#i-download"/></svg>백업 만들기</button><button type="button" class="wide soft" id="bRestore">백업 불러오기</button></div>
+  <div class="panel" id="pOut"><h3 id="outTitle">내보내기</h3>
+    <p class="note" id="outNote"></p>
+    <div class="acts2" id="bkRow" style="padding:0 14px;margin:6px 0 0"><button type="button" class="wide soft" id="bBackup"><svg class="ic"><use href="#i-download"/></svg>백업 만들기</button><button type="button" class="wide soft" id="bRestore">백업 불러오기</button></div>
+    <button type="button" class="wide soft" id="bExport"><svg class="ic"><use href="#i-download"/></svg>이번 달 기록 엑셀(CSV)로 받기</button>
     <input type="file" id="fRestore" accept=".json,application/json" hidden></div>
+  <div class="conn"><span id="connText">수첩 연결됨</span><button id="bReconnect">연결 다시 하기</button></div>
   <p class="note" id="setNote"></p>
 </section>
 
@@ -549,11 +558,9 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 </style>
 </div>
 <nav class="tabs" id="tabs" hidden aria-label="화면"><div>
-  <button data-v="map" aria-current="page"><svg class="ic"><use href="#i-tabmap"/></svg>지도</button>
+  <button data-v="map" aria-current="page"><svg class="ic"><use href="#i-tabmap"/></svg>오늘</button>
   <button data-v="cal"><svg class="ic"><use href="#i-cal"/></svg>달력</button>
-  <button data-v="grow"><svg class="ic"><use href="#i-spark"/></svg>성장</button>
-  <button data-v="money"><svg class="ic"><use href="#i-wallet"/></svg>돈</button>
-  <button data-v="set"><svg class="ic"><use href="#i-gear"/></svg>설정</button>
+  <button data-v="grow"><svg class="ic"><use href="#i-spark"/></svg>미래</button>
 </div></nav>
 <div class="sheet-wrap" id="sheetWrap" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -606,7 +613,7 @@ const jget = (k, d) => { try { const v = localStorage.getItem('harupin.' + k); r
 const jset = (k, v) => { try { localStorage.setItem('harupin.' + k, JSON.stringify(v)); } catch {} };
 let CFG = jget('cfg', {});
 let S = { ...DEFAULTS, ...(jget('cache', {}).settings || {}) }, R = jget('cache', {}).records || [], L = jget('cache', {}).lines || {};
-let GPS = null, map = null, OV = [], view = 'map', picking = null, kakaoReady = false, booted = false;
+let GPS = null, map = null, OV = [], view = 'map', prevView = 'map', picking = null, kakaoReady = false, booted = false;
 
 /* ---------- 계산 ---------- */
 const HOL = {
@@ -760,7 +767,7 @@ async function send(op, data, okMsg) {
   try { const j = await api(op, data); return j; }
   catch (e) {
     if (e.code === 'offline') { queue(op, data); toast('인터넷이 안 돼서 나중에 보낼게요'); return null; }
-    toast(e.code === 'unauthorized' ? '수첩 비밀번호가 맞지 않아요. 설정에서 연결을 다시 해 주세요' : '저장하지 못했어요 (' + e.code + ')'); throw e;
+    toast(e.code === 'unauthorized' ? '수첩 비밀번호가 맞지 않아요. ⚙ 설정에서 연결을 다시 해 주세요' : '저장하지 못했어요 (' + e.code + ')'); throw e;
   }
 }
 const saveCache = () => jset('cache', { settings: S, records: R, lines: L, at: Date.now() });
@@ -804,7 +811,7 @@ async function ensureKakao() {
   try { await loadKakao(mapKey()); kakaoReady = true; return true; } catch { return false; }
 }
 async function startMap() {
-  if (!mapKey()) { $('#mapMsg').textContent = LOCAL() ? '지도 열쇠가 없어요. 하루핀을 알려 준 분께 ‘초대 링크’를 받아서 열면 지도가 보여요.' : '설정에서 카카오 JavaScript 키를 넣으면 지도가 보여요.'; return; }
+  if (!mapKey()) { $('#mapMsg').textContent = LOCAL() ? '지도 열쇠가 없어요. 하루핀을 알려 준 분께 ‘초대 링크’를 받아서 열면 지도가 보여요.' : '⚙ 설정에서 카카오 JavaScript 키를 넣으면 지도가 보여요.'; return; }
   try { await loadKakao(mapKey()); } catch { $('#mapMsg').textContent = `카카오 지도를 불러오지 못했어요. 카카오 개발자 사이트에서 JavaScript 키와 도메인(${location.origin})을 확인해 주세요.`; return; }
   kakaoReady = true; $('#mapMsg').hidden = true;
   const c = hasMain() && hasPos(S.work) ? S.work : hasPos(S.home) ? S.home : { lat: 37.5662, lng: 126.9784 };
@@ -881,7 +888,7 @@ function near(p) { return hasPos(p) && GPS ? dist(GPS, p) : Infinity; }
 function gpsLabel() {
   if (!GPS) return;
   const main = hasMain() && hasPos(S.work), pn = mainName();
-  if (!hasPos(S.home) && !main) return gpsText(`설정에서 집${hasMain() ? '·' + pn : ''} 위치를 정해 주세요`, true);
+  if (!hasPos(S.home) && !main) return gpsText(`⚙ 설정에서 집${hasMain() ? '·' + pn : ''} 위치를 정해 주세요`, true);
   const r = S.radius || 250, dW = main ? near(S.work) : Infinity, dH = near(S.home);
   const fmt = (d) => (d < 1000 ? `${Math.round(d / 10) * 10}m` : `${(d / 1000).toFixed(1)}km`);
   gpsText(dW <= r ? `${pn} 도착 (${fmt(dW)})` : dH <= r ? `집 도착 (${fmt(dH)})` : dW < dH ? `${pn}까지 ${fmt(dW)}` : `집까지 ${fmt(dH)}`, true);
@@ -1098,7 +1105,7 @@ function piniSays(now, t, m) {
   m = m || mirror(now);
   if (m.key === 'sleep') return '오늘도 수고했어요. 푹 자요';
   if (m.key === 'coffee') return '커피 한잔하며 잠깐 쉬어 가요';
-  if (m.key === 'unknown') return m.why === 'places' ? `설정에서 집${hasMain() ? `과 ${mainName()}` : ''} 위치를 정하면 거울 속 내가 따라 해요` : '위치를 켜면 거울 속 내가 그대로 따라 해요';
+  if (m.key === 'unknown') return m.why === 'places' ? `⚙ 설정에서 집${hasMain() ? `과 ${mainName()}` : ''} 위치를 정하면 거울 속 내가 따라 해요` : '위치를 켜면 거울 속 내가 그대로 따라 해요';
   const soon = plansOn(t.date).find((r) => r.via === '일정' && toMin(r.time) > h && toMin(r.time) - h <= 90);
   if (soon) return `${soon.time} ${iga(soon.memo || '일정')} 있어요${soon.place ? ` (${soon.place})` : ''}. 늦지 않게 챙겨요!`;
   if (m.key === 'chore') return `집안일 중이네요! 오늘 살림 ${approx(actMin(t.list, '살림') * hourVal() / 60)}어치`;
@@ -1131,7 +1138,7 @@ function piniSays(now, t, m) {
 /* ---------- 화면 ---------- */
 function liveState(now) {
   const h = now.getHours() * 60 + now.getMinutes();
-  if (!S.netPay) return ['설정에서 실수령액을 넣어 주세요', false];
+  if (!S.netPay) return ['⚙ 설정에서 실수령액을 넣어 주세요', false];
   if (onLeave(ymd(now))) return ['연차: 하루치 그대로', false];
   if (!isWorkday(now)) return [isHol(now) ? '쉬는 날' : '주말', false];
   if (h < toMin(S.start)) return [`${S.start}부터 쌓여요`, false];
@@ -1146,7 +1153,7 @@ function hero(now) {
     const sm = studyMin(t.date, h), on = !!t.cin && !t.cout && h >= toMin(S.start) && h < toMin(S.end) && !lunchNow;
     return { t, lab: '오늘 공부한 시간', big: minText(sm), a: spentA, b: t.earned > 0 ? ['번 돈 (알바·용돈)', won(t.earned), 'pos'] : leftB,
       live: [t.cin ? (t.cout ? '오늘 공부 끝' : on ? '지금도 쌓여요' : lunchNow ? '점심시간' : h >= toMin(S.end) ? '수업 끝' : '수업 전') : isWorkday(now) ? `${mainName()}에 가면 쌓여요` : '쉬는 날', on],
-      hint: `${mainName()}에 있는 수업 시간과 ‘도서관 공부 2시간’처럼 적은 시간이 쌓여요.${num(S.wage) ? ` 알바는 시급 ${won(S.wage)}으로 계산해요.` : ' 설정에 알바 시급을 넣으면 ‘알바 4시간’만 적어도 알바비가 계산돼요.'}` };
+      hint: `${mainName()}에 있는 수업 시간과 ‘도서관 공부 2시간’처럼 적은 시간이 쌓여요.${num(S.wage) ? ` 알바는 시급 ${won(S.wage)}으로 계산해요.` : ' ⚙ 설정에 알바 시급을 넣으면 ‘알바 4시간’만 적어도 알바비가 계산돼요.'}` };
   }
   if (k === 'house') {
     const mn = actMin(t.list, '살림'), b = budgetOf(now);
@@ -1164,11 +1171,11 @@ function hero(now) {
     const b = budgetOf(now), day = spentOf(t.list);
     return b.budget
       ? { t, lab: '이번 달 생활비 남은 돈', big: won(b.rem), a: ['오늘 쓴 돈', won(day), 'neg'], b: ['오늘부터 하루에', won(Math.max(0, b.perDay)), 'pos'], live: [`이번 달 ${b.left}일 남음`, false], hint: `한 달 생활비 ${won(b.budget)}에서 고정비 ${won(fixedTotal())}과 이번 달 쓴 돈을 뺐어요.` }
-      : { t, lab: '오늘 쓴 돈', big: won(day), a: ['이번 달 쓴 돈', won(b.spent), 'neg'], b: ['고정비 (한 달)', won(fixedTotal()), ''], live: [`이번 달 ${b.left}일 남음`, false], hint: '설정에 한 달 생활비를 넣으면 하루에 쓸 수 있는 돈을 알려 줘요.' };
+      : { t, lab: '오늘 쓴 돈', big: won(day), a: ['이번 달 쓴 돈', won(b.spent), 'neg'], b: ['고정비 (한 달)', won(fixedTotal()), ''], live: [`이번 달 ${b.left}일 남음`, false], hint: '⚙ 설정에 한 달 생활비를 넣으면 하루에 쓸 수 있는 돈을 알려 줘요.' };
   }
   const pm = perMin(now);
   return { t, lab: '오늘 번 돈 (세후)', big: won(t.earned), a: spentA, b: leftB, live: liveState(now),
-    hint: S.netPay ? `이번 달 근무일 ${workdays(now.getFullYear(), now.getMonth())}일 · 하루 ${won(pm * dayMin())} · 1분 ${won(pm)}${fixedTotal() ? ` · 고정비 하루치 ${won(fixedDaily(now))} 포함` : ''}` : '설정에서 월 실수령액을 넣으면 근무 시간 동안 번 돈이 쌓여요.' };
+    hint: S.netPay ? `이번 달 근무일 ${workdays(now.getFullYear(), now.getMonth())}일 · 하루 ${won(pm * dayMin())} · 1분 ${won(pm)}${fixedTotal() ? ` · 고정비 하루치 ${won(fixedDaily(now))} 포함` : ''}` : '⚙ 설정에서 월 실수령액을 넣으면 근무 시간 동안 번 돈이 쌓여요.' };
 }
 function renderLive(now) {
   const x = hero(now), set = (id, v) => { const el = $(id); if (el.textContent !== v) el.textContent = v; };
@@ -1191,11 +1198,11 @@ function render() {
   renderBtns(t); if ($('#talk').placeholder !== M().eg) $('#talk').placeholder = M().eg;
   const list = [...t.list].reverse();
   $('#todayHead').textContent = list.length ? `오늘 기록 ${list.length}건 · 눌러서 고치기` : '오늘 기록';
-  $('#todayList').innerHTML = list.length ? list.map(rowHTML).join('') : `<div class="empty">아직 기록이 없어요. ${hasMain() ? `${mainName()}에 도착하면 ${iga(KN('출근'))} 저절로 적혀요.` : MK() === 'house' ? '‘청소 30분’처럼 말하거나 집안일 버튼을 눌러 보세요.' : '오늘 쓴 돈이나 다녀온 곳을 말로 알려 주세요.'}</div>`;
+  $('#todayList').innerHTML = list.length ? list.map(rowHTML).join('') : `<div class="empty">아직 기록이 없어요. ${hasMain() ? `${mainName()}에 도착하면 ${iga(KN('출근'))} 저절로 적혀요.` : MK() === 'house' ? '‘청소 30분’처럼 말하거나 집안일 버튼을 눌러 보세요.' : '오늘 쓴 돈이나 다녀온 곳을 말로 알려 주세요.'}<small>입력칸에 말하듯 적거나, 키보드 마이크로 말하거나, 카드 결제 문자를 붙여넣어도 돼요.</small></div>`;
   renderMirror(now);
-  if (view === 'money') renderMoney(now, t);
   if (view === 'grow') renderGrow(now);
   if (view === 'cal') renderCal();
+  eveCheck(now);
 }
 const kvHTML = (kv) => kv.map(([a, b, c]) => `<div><small>${esc(a)}</small><b class="num ${c || ''}">${esc(b)}</b></div>`).join('');
 function dayKV(date) {
@@ -1209,58 +1216,18 @@ function dayKV(date) {
   if (k === 'rest') { const b = budgetOf(now); return [['다녀온 곳', `${new Set(list.filter((r) => PLACE_KINDS.includes(r.kind)).map((r) => r.place || r.kind)).size}곳`], ['쓴 돈', won(spentOf(list)), 'neg'], ['남은 생활비', b.budget ? won(b.rem) : '-', b.budget && b.rem < 0 ? 'neg' : '']]; }
   return [['출근', cin ? cin.time : '-'], ['퇴근', cout ? cout.time : '-'], leftKV];
 }
-function renderMoney(now, t) {
-  const ym = ymOf(now), list = R.filter((r) => r.date.slice(0, 7) === ym), d0 = now.getDate(), k = MK();
-  $('#dTitle').textContent = `오늘의 하루 · ${now.getMonth() + 1}월 ${now.getDate()}일 ${WD[now.getDay()]}요일`;
-  $('#dKV').innerHTML = kvHTML(dayKV(t.date));
-  if (document.activeElement !== $('#line')) $('#line').value = L[t.date] || '';
-  let earned = incomeOf(list);
-  for (let i = 1; i < d0; i++) earned += earnedOn(new Date(now.getFullYear(), now.getMonth(), i), null);
-  earned += earnedOn(now, nowMinOf(now));
-  const fixedSoFar = fixedDaily(now) * d0, spent = spentOf(list) + fixedSoFar, b = budgetOf(now);
-  $('#mTitle').textContent = `${now.getMonth() + 1}월 돈`;
-  const leftKV = ['남은 돈', sgn(earned - spent), earned - spent < 0 ? 'neg' : 'pos'], mAct = (kind) => actMin(list, kind);
+function monthNote(now) {
+  const ym = ymOf(now), list = R.filter((r) => r.date.slice(0, 7) === ym && !isPlan(r)), d0 = now.getDate(), k = MK(), b = budgetOf(now);
   const eachDay = (fn) => { let n = 0; for (let i = 1; i <= d0; i++) n += fn(ymd(new Date(now.getFullYear(), now.getMonth(), i)), i === d0 ? nowMinOf(now) : null); return n; };
-  let kv, info;
-  if (k === 'study') {
-    kv = [['번 돈 (알바·용돈)', won(earned), 'pos'], ['쓴 돈', won(spent), 'neg'], leftKV];
-    info = `이번 달 공부 ${minText(eachDay(classMin) + mAct('공부'))}${mAct('알바') ? ` · 알바 ${minText(mAct('알바'))}` : ''}`;
-  } else if (k === 'shop') {
-    const wm = eachDay(shopMin);
-    kv = [['매출', won(earned), 'pos'], ['쓴 돈', won(spent), 'neg'], leftKV];
-    info = wm ? `이번 달 일한 시간 ${minText(wm)}${wm >= 60 ? ` · 1시간에 ${won((earned - spent) / (wm / 60))}꼴 남겼어요` : ''}` : `${mainName()}에 도착하면 일한 시간이 쌓여요.`;
-  } else if (k === 'house' || k === 'rest') {
-    const hmn = mAct('살림');
-    kv = b.budget ? [['한 달 생활비', won(b.budget), ''], ['쓴 돈', won(spent), 'neg'], ['남은 생활비', won(b.rem), b.rem < 0 ? 'neg' : 'pos']]
-      : k === 'house' ? [['살림을 돈으로', won((hmn * hourVal()) / 60), 'pos'], ['쓴 돈', won(spent), 'neg'], ['살림한 시간', minText(hmn), '']]
-      : [['들어온 돈', won(earned), 'pos'], ['쓴 돈', won(spent), 'neg'], leftKV];
-    info = (k === 'house' ? `이번 달 살림 ${minText(hmn)} · 돈으로 치면 ${approx((hmn * hourVal()) / 60)}어치 (1시간 ${won(hourVal())}). ` : '')
-      + (b.budget ? `남은 ${b.left}일 동안 하루 ${won(Math.max(0, b.perDay))}씩 쓸 수 있어요. 고정비는 미리 뺐어요.` : '설정에 한 달 생활비를 넣으면 남은 생활비를 알려 줘요.');
-  } else {
-    kv = [['번 돈 (지금까지)', won(earned), 'pos'], ['쓴 돈', won(spent), 'neg'], leftKV];
-    const p = payDate(now), dd = Math.round((new Date(p.getFullYear(), p.getMonth(), p.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
-    const off = p.getDay() === 0 || p.getDay() === 6 || isHol(p);
-    info = `${dd === 0 ? '오늘이 월급날이에요!' : `월급날(${p.getMonth() + 1}월 ${p.getDate()}일)까지 ${dd}일`}${off ? ' · 그날이 쉬는 날이라 먼저 들어올 수도 있어요' : ''}`;
+  if (k === 'study') { const sm = eachDay(classMin) + actMin(list, '공부'); return sm || actMin(list, '알바') ? `이번 달 공부 ${minText(sm)}${actMin(list, '알바') ? ` · 알바 ${minText(actMin(list, '알바'))}` : ''}` : ''; }
+  if (k === 'shop') { const wm = eachDay(shopMin), net = incomeOf(list) - spentOf(list) - fixedDaily(now) * d0; return wm ? `이번 달 일한 시간 ${minText(wm)}${wm >= 60 ? ` · 1시간에 ${won(net / (wm / 60))}꼴 남겼어요` : ''}` : ''; }
+  if (k === 'house' || k === 'rest') {
+    const hmn = actMin(list, '살림');
+    return (k === 'house' && hmn ? `이번 달 살림 ${minText(hmn)} · 돈으로 치면 ${approx((hmn * hourVal()) / 60)}어치. ` : '') + (b.budget ? `남은 ${b.left}일 동안 하루 ${won(Math.max(0, b.perDay))}씩 쓸 수 있어요.` : '');
   }
-  $('#mKV').innerHTML = kvHTML(kv); $('#mInfo').textContent = info;
-  const cats = {};
-  list.filter((r) => num(r.amount) < 0 && !r.claim).forEach((r) => { cats[cat(r)] = (cats[cat(r)] || 0) - num(r.amount); });
-  if (fixedSoFar) cats['고정비'] = fixedSoFar;
-  const max = Math.max(1, ...Object.values(cats)), goal = num(S.foodGoal);
-  $('#mBars').innerHTML = Object.keys(cats).length
-    ? Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="bar"><span>${esc(k)}</span><span class="t"><i style="width:${Math.max(3, (v / max) * 100)}%"></i></span><b class="num">${esc(won(v))}</b></div>`).join('')
-      + (goal ? `<p class="note" style="padding:4px 0 0">식비 목표 ${esc(won(goal))} 중 ${esc(won(cats['식비'] || 0))} 썼어요 (${Math.round(((cats['식비'] || 0) / goal) * 100)}%)</p>` : '')
-    : '<div class="empty" style="padding:4px 0 8px">이번 달 쓴 돈 기록이 아직 없어요.</div>';
-  const claim = list.filter((r) => r.claim).reduce((a, r) => a - num(r.amount), 0);
-  $('#mClaim').textContent = claim ? `회사에 청구할 돈: ${won(claim)} (쓴 돈에서는 뺐어요)` : '';
-  $('#mFixed').innerHTML = (S.fixed || []).length
-    ? S.fixed.map((f) => `<div class="row"><span class="ki"><svg class="ic"><use href="#i-receipt"/></svg></span><span class="tx"><b>${esc(f.name)}</b><small>${f.day ? `매달 ${esc(f.day)}일` : '매달'}</small></span><span class="am num">${esc(won(num(f.amount)))}</span></div>`).join('')
-    : '<div class="empty">설정에서 월세·관리비·통신비 같은 고정비를 넣으면 하루치로 나눠 쓴 돈에 더해요.</div>';
-}
-function summaryText(now) {
-  const t = today(now);
-  if (MK() === 'work') return `${now.getMonth() + 1}월 ${now.getDate()}일 하루핀\n출근 ${t.cin ? t.cin.time : '-'} · 퇴근 ${t.cout ? t.cout.time : '-'}\n번 돈 ${won(t.earned)} · 쓴 돈 ${won(t.spent)} · 남은 돈 ${sgn(t.left)}${L[t.date] ? `\n오늘 한 줄: ${L[t.date]}` : ''}`;
-  return `${now.getMonth() + 1}월 ${now.getDate()}일 하루핀\n${dayKV(t.date).map(([a, b]) => `${a} ${b}`).join(' · ')}\n${t.earned ? `번 돈 ${won(t.earned)} · ` : ''}쓴 돈 ${won(t.spent)}${L[t.date] ? `\n오늘 한 줄: ${L[t.date]}` : ''}`;
+  if (!num(S.netPay)) return '';
+  const p = payDate(now), dd = Math.round((new Date(p.getFullYear(), p.getMonth(), p.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5), off = p.getDay() === 0 || p.getDay() === 6 || isHol(p);
+  return `${dd === 0 ? '오늘이 월급날이에요!' : `월급날(${p.getMonth() + 1}월 ${p.getDate()}일)까지 ${dd}일`}${off ? ' · 그날이 쉬는 날이라 먼저 들어올 수도 있어요' : ''}`;
 }
 
 /* ---------- 거울 카드와 오늘의 발자국 ---------- */
@@ -1293,16 +1260,14 @@ function replayDate(now) {
 }
 function renderMirror(now) {
   const m = mirror(now), ev = dayEvents(ymd(now));
-  $('#mState').textContent = m.label + (m.since ? ` · ${m.since}부터` : '');
-  $('#mIcon').innerHTML = `<svg class="ic"><use href="#i-${m.icon}"/></svg>`;
   $('#mSteps').innerHTML = ev.map((e) => `<span class="step"><svg class="ic"><use href="#i-${e.icon}"/></svg>${e.time ? esc(e.time) + ' ' : ''}${esc(e.short)}</span>`).join('')
     + `<span class="step now"><svg class="ic"><use href="#i-${m.icon}"/></svg>지금 ${esc(m.label)}</span>`
     + plansOn(ymd(now)).filter((r) => r.via === '일정종일' || toMin(r.time) > nowMinOf(now)).map((r) => `<span class="step plan"><svg class="ic"><use href="#i-cal"/></svg>${r.via === '일정종일' ? '' : esc(r.time) + ' '}${esc(r.memo || '일정')}</span>`).join('');
   const box = $('#mSteps'), nw = box.querySelector('.step.now');
   box.scrollLeft = nw ? Math.max(0, nw.offsetLeft - box.offsetLeft - box.clientWidth + nw.offsetWidth + 8) : box.scrollWidth;
   const rd = replayDate(now), b = $('#bReplay');
-  b.disabled = !rd || !!RP;
-  $('#replayText').textContent = !rd ? '다시 볼 기록 없음' : rd === ymd(now) ? '하루 다시 보기' : `${Number(rd.slice(5, 7))}/${Number(rd.slice(8))} 다시 보기`;
+  b.disabled = !!RP; b.classList.toggle('dim', !rd);
+  $('#replayText').textContent = !rd || rd === ymd(now) ? '하루 다시 보기' : `${Number(rd.slice(5, 7))}/${Number(rd.slice(8))} 다시 보기`;
 }
 
 /* ---------- 하루 다시 보기 ---------- */
@@ -1312,10 +1277,11 @@ function startReplay(dateArg) {
   if (!map || !window.kakao?.maps?.Polyline) { toast('지도가 켜져야 다시 볼 수 있어요'); return; }
   const now = new Date(), date = typeof dateArg === 'string' ? dateArg : replayDate(now);
   if (!date) { toast('기록이 쌓이면 하루를 다시 볼 수 있어요'); return; }
+  if (date === ymd(now) && now.getHours() >= 20) { jset('eve', date); $('#eve').hidden = true; }
   const ev = dayEvents(date);
   let last = null; for (const e of ev) { if (e.pos) last = e.pos; else e.pos = last; }
   const first = ev.find((e) => e.pos)?.pos;
-  if (!first) { toast('설정에서 집·회사 위치를 정하면 다시 볼 수 있어요'); return; }
+  if (!first) { toast('⚙ 설정에서 집·회사 위치를 정하면 다시 볼 수 있어요'); return; }
   ev.forEach((e) => { if (!e.pos) e.pos = first; });
   closeSheet(); if (view !== 'map') show('map');
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1372,12 +1338,27 @@ function rpLoop(ts) {
 }
 function rpDone() {
   RP.phase = 'done'; cancelAnimationFrame(RP.raf);
-  const date = RP.date, isT = date === ymd(new Date());
-  openSheet(`<h2 id="sheetTitle" tabindex="-1">${isT ? '오늘의 나' : `${mdOf(date)}의 나`}</h2><p class="diary">${esc(diary(date))}</p>
+  diarySheet(RP.date);
+}
+/* 거울 일기: 다시 보기 끝, 저녁 한 줄, 달력의 '한 줄 남기기'가 모두 여기로 */
+async function saveLine(date, v) { const line = String(v || '').trim().slice(0, 80); L[date] = line; saveCache(); await send('line', { date, line }).catch(() => {}); }
+function diarySheet(date, focusLine) {
+  const isT = date === ymd(new Date()), who = isT ? '오늘의 나' : `${mdOf(date)}의 나`, day = isT ? '오늘' : '그날';
+  const canPlay = !!(map && window.kakao?.maps?.Polyline) && dayEvents(date).some((e) => e.pos);
+  openSheet(`<h2 id="sheetTitle" tabindex="-1">${who}</h2><p class="diary" id="dyText">${esc(diary(date))}</p>
     <div class="kv" style="padding:0">${kvHTML(dayKV(date))}</div>
-    <div class="acts2"><button class="wide soft" id="rAgain"><svg class="ic"><use href="#i-play"/></svg>다시 보기</button><button class="wide" id="rCopy"><svg class="ic"><use href="#i-copy"/></svg>일기 복사</button></div>`, (el) => {
-    el.querySelector('#rAgain').onclick = () => { closeSheet(); startReplay(date); };
-    el.querySelector('#rCopy').onclick = async () => { try { await navigator.clipboard.writeText(`${isT ? '오늘의 나' : mdOf(date) + '의 나'} (하루핀)\n${diary(date)}`); toast('거울 일기를 복사했어요'); } catch { toast('복사하지 못했어요'); } };
+    <form class="line" id="dyLine" style="margin:12px 0 0"><input id="dyIn" maxlength="80" value="${esc(L[date] || '')}" placeholder="${day} 한 줄 (예: 비 오는 퇴근길)" aria-label="${day} 한 줄 남기기"><button aria-label="한 줄 저장"><svg class="ic"><use href="#i-check"/></svg></button></form>
+    <div class="acts2">${canPlay ? '<button class="wide soft" id="rAgain"><svg class="ic"><use href="#i-play"/></svg>다시 보기</button>' : ''}<button class="wide" id="rCopy"><svg class="ic"><use href="#i-copy"/></svg>일기 복사</button></div>`, (el) => {
+    el.querySelector('#rAgain')?.addEventListener('click', () => { closeSheet(); startReplay(date); });
+    el.querySelector('#rCopy').onclick = async () => { try { await navigator.clipboard.writeText(`${who} (하루핀)\n${diary(date)}`); toast('거울 일기를 복사했어요'); } catch { toast('복사하지 못했어요'); } };
+    el.querySelector('#dyLine').addEventListener('submit', async (e) => {
+      e.preventDefault(); const inp = el.querySelector('#dyIn'), had = !!L[date]; inp.blur();
+      await saveLine(date, inp.value);
+      el.querySelector('#dyText').textContent = diary(date);
+      toast(L[date] ? '한 줄을 남겼어요' : had ? '한 줄을 지웠어요' : '한 줄을 적어 주세요');
+      if (view === 'cal') renderDayPanel(CAL.sel);
+    });
+    if (focusLine) setTimeout(() => el.querySelector('#dyIn')?.focus(), 0);
   });
 }
 function stopReplay() {
@@ -1455,23 +1436,21 @@ function growth(now) {
 }
 function renderGrow(now) {
   const g = growth(now), k = MK(), age = num(S.age), rate = g.earned > 0 ? g.left / g.earned : 0, b = budgetOf(now), hv = hourVal();
-  const tile = (icon, name, val, sub, ratio, lock) => `<div class="stat${lock ? ' lock' : ''}"><div class="h"><svg class="ic"><use href="#i-${icon}"/></svg>${name}</div><b>${val}</b>${ratio != null ? `<div class="t"><i style="width:${Math.round(Math.max(0, Math.min(1, ratio)) * 100)}%"></i></div>` : ''}<small>${sub}</small></div>`;
+  const tile = (icon, name, val, sub, ratio) => `<div class="stat"><div class="h"><svg class="ic"><use href="#i-${icon}"/></svg>${name}</div><b>${val}</b>${ratio != null ? `<div class="t"><i style="width:${Math.round(Math.max(0, Math.min(1, ratio)) * 100)}%"></i></div>` : ''}<small>${sub}</small></div>`;
   $('#gTitle').textContent = `자라기 · ${now.getMonth() + 1}월`;
   const money = k === 'work' || g.earned > 0 || !b.budget
     ? tile('coins', '돈', g.earned > 0 ? `남긴 비율 ${Math.round(rate * 100)}%` : '기록을 기다려요', `기록한 동안 ${esc(sgn(g.left))}`, g.earned > 0 ? rate : 0)
     : tile('coins', '돈', `생활비 ${Math.round(((b.budget - b.rem) / b.budget) * 100)}% 썼어요`, `남은 생활비 ${esc(manwon(b.rem))}`, (b.budget - b.rem) / b.budget);
   const work = tile('brief', '일', g.wdays ? `출근 ${g.cinWork}일 / ${g.wdays}일` : '근무일 전이에요', g.avgIn != null ? `평균 회사 도착 ${hmOfMin(g.avgIn)}` : '회사에 도착하면 쌓여요', g.wdays ? g.cinWork / g.wdays : null);
   const rest = tile('sun', '쉼', `쉰 날 ${g.offDays + g.leaveDays}일`, g.leaveDays ? `${k === 'work' ? '연차' : '쉰 날'} ${g.leaveDays}일 포함` : k === 'work' ? '주말·휴일·연차' : '주말·휴일', null);
-  const body = tile('heart', '몸', '앱 버전에서 열려요', '걸음·잠 연결', null, true);
-  const learn = g.learnM ? tile('note', '배움', minText(g.learnM), '이번 달 공부·독서', null) : tile('note', '배움', LOCAL() ? '‘독서 30분’처럼 적으면 열려요' : '곧 열려요', '공부·독서 시간', null, true);
-  const rel = tile('gift', '관계', '곧 열려요', '만난 사람·약속', null, true);
+  const learn = g.learnM ? tile('note', '배움', minText(g.learnM), '이번 달 공부·독서', null) : '';
   const study = tile('note', '공부', g.studyM ? minText(g.studyM) : `${esc(mainName())}에 가면 쌓여요`, g.studyDays ? `하루 평균 ${minText(g.studyM / g.studyDays)}` : '‘도서관 공부 2시간’처럼 적어도 돼요', g.wdays ? Math.min(1, g.studyDays / g.wdays) : null);
   const alba = tile('brief', '알바', g.albaM ? minText(g.albaM) : '알바를 하면 적어요', g.albaM ? `번 돈 ${esc(manwon(g.albaW))}` : '‘알바 4시간’처럼 적어요', null);
   const house = tile('home', '살림', g.houseM ? minText(g.houseM) : '집안일을 알려 주세요', g.houseM ? `돈으로 치면 ${esc(approx((g.houseM * hv) / 60))}` : '청소·요리·돌봄 모두', null);
   const shop = tile('bag', '일', g.shopDays ? `일한 날 ${g.shopDays}일` : `${esc(mainName())}에 가면 쌓여요`, g.shopM ? `${minText(g.shopM)}${g.perHour ? ` · 1시간 ${esc(won(g.perHour))}` : ''}` : '일 시작과 끝이 저절로 적혀요', null);
   const out = tile('map', '나들이', `${g.outDays}일 나갔어요`, g.places ? `다녀온 곳 ${g.places}곳` : '다녀온 가게가 지도에 꽂혀요', g.tracked ? Math.min(1, g.outDays / g.tracked) : null);
-  const TILES = { work: [money, work, rest, body, learn, rel], study: [money, study, alba, rest, body, rel], shop: [money, shop, rest, body, learn, rel], house: [money, house, out, body, learn, rel], rest: [money, out, house, body, learn, rel] };
-  $('#gStats').innerHTML = TILES[k].join('');
+  const TILES = { work: [money, work, rest, learn], study: [money, study, alba, rest], shop: [money, shop, rest, learn], house: [money, house, out, learn], rest: [money, out, house, learn] };
+  $('#gStats').innerHTML = TILES[k].filter(Boolean).join('');
   $('#gNote').textContent = `${g.from}부터 기록한 ${g.tracked}일치예요. 기록이 쌓인 만큼만 자라요.`;
   document.querySelectorAll('#gYears [data-y]').forEach((bt) => bt.setAttribute('aria-pressed', String(Number(bt.dataset.y) === YRS)));
   const est = g.tracked >= 5 && g.income > 0 ? (g.income / g.tracked) * 30.4 : 0;
@@ -1479,21 +1458,22 @@ function renderGrow(now) {
   const houseYr = g.houseM ? ((g.houseM * hv) / 60 / g.tracked) * 365 : 0;
   const fig = (id, label) => `<div class="who"><svg viewBox="-6 -4 112 146" aria-hidden="true"><use href="#${id}"/></svg><small>${label}</small></div>`;
   const figs = fig('me', `지금${age ? ` ${age}세` : ''}`) + fig(YRS >= 5 ? 'meOld' : 'me', `${YRS}년 뒤${age ? ` ${age + YRS}세` : ''}`);
+  $('#pFork').hidden = !inc; $('#gYears').hidden = !inc && !houseYr;
   if (!inc) {
     $('#gForks').innerHTML = ''; $('#gFork').innerHTML = '';
     if (houseYr) {
       $('#gFuture').innerHTML = figs + `<div class="fsum"><small>쌓일 살림 가치</small><b class="num pos">${esc(manwon(houseYr * YRS))}</b><small>하루 평균 ${esc(approx(houseYr / 365))}어치씩</small></div>`;
-      $('#gFutNote').textContent = `지금처럼 살림하면 ${YRS}년 동안 이만큼의 일을 해내요. 1시간을 ${won(hv)}(최저임금)으로 셌어요. 설정에 한 달 생활비를 넣으면 모을 돈도 같이 보여요.`;
+      $('#gFutNote').textContent = `지금처럼 살림하면 ${YRS}년 동안 이만큼의 일을 해내요. 1시간을 ${won(hv)}(최저임금)으로 셌어요. ⚙ 설정에 한 달 생활비를 넣으면 모을 돈도 같이 보여요.`;
       return;
     }
-    $('#gFuture').innerHTML = `<div class="empty" style="grid-column:1/-1;padding:4px 4px 8px">${{ work: '설정에서 월 실수령액을 넣으면', study: '설정에서 한 달 용돈·고정 수입을 넣거나 일주일쯤 기록하면', shop: '매출을 일주일쯤 기록하면', house: '설정에서 한 달 생활비를 넣거나 집안일을 기록하면', rest: '설정에서 한 달 생활비를 넣으면' }[k]} 미래의 나를 볼 수 있어요.</div>`;
+    $('#gFuture').innerHTML = `<div class="empty" style="grid-column:1/-1;padding:4px 4px 8px">${{ work: '⚙ 설정에서 월 실수령액을 넣으면', study: '⚙ 설정에서 한 달 용돈·고정 수입을 넣거나 일주일쯤 기록하면', shop: '매출을 일주일쯤 기록하면', house: '⚙ 설정에서 한 달 생활비를 넣거나 집안일을 기록하면', rest: '⚙ 설정에서 한 달 생활비를 넣으면' }[k]} 미래의 나를 볼 수 있어요.</div>`;
     $('#gFutNote').textContent = ''; return;
   }
   const save = inc - fixedTotal() - g.perDay * 30.4, total = save * 12 * YRS;
   $('#gFuture').innerHTML = figs + `<div class="fsum"><small>${save >= 0 ? '모을 돈' : '모자랄 돈'}</small><b class="num ${save >= 0 ? 'pos' : 'neg'}">${esc(manwon(Math.abs(total)))}</b><small>한 달에 약 ${esc(manwon(Math.abs(save)))}씩 ${save >= 0 ? '남겨요' : '모자라요'}</small></div>`;
   const src = num(S.monthIn) ? `한 달 들어오는 돈 ${manwon(inc)}` : (k === 'house' || k === 'rest') && num(S.budget) ? `한 달 생활비 ${manwon(inc)}` : `지금까지 기록한 수입으로 본 한 달 ${manwon(inc)}`;
   $('#gFutNote').textContent = k === 'work'
-    ? `월 실수령 ${manwon(inc)}에서 고정비 ${manwon(fixedTotal())}과 쓴 돈(하루 평균 ${won(g.perDay)} × 30일)을 빼서 셌어요. 이자와 월급 인상은 빼고 단순하게 계산했어요. 기록하지 않은 돈은 빠져 있어요${fixedTotal() < inc * 0.2 ? '. 관리비·보험·통신비·가족 생활비 같은 돈을 설정의 고정비에 넣으면 더 정확해져요' : ''}.${g.tracked < 3 ? ' 기록이 사흘 이상 쌓이면 더 정확해져요.' : ''}`
+    ? `월 실수령 ${manwon(inc)}에서 고정비 ${manwon(fixedTotal())}과 쓴 돈(하루 평균 ${won(g.perDay)} × 30일)을 빼서 셌어요. 이자와 월급 인상은 빼고 단순하게 계산했어요. 기록하지 않은 돈은 빠져 있어요${fixedTotal() < inc * 0.2 ? '. 관리비·보험·통신비·가족 생활비 같은 돈을 ⚙ 설정의 고정비에 넣으면 더 정확해져요' : ''}.${g.tracked < 3 ? ' 기록이 사흘 이상 쌓이면 더 정확해져요.' : ''}`
     : `${src}에서 고정비 ${manwon(fixedTotal())}과 쓴 돈(하루 평균 ${won(g.perDay)} × 30일)을 빼서 셌어요. 이자는 빼고 단순하게 계산했어요. 기록하지 않은 돈은 빠져 있어요.${g.tracked < 3 ? ' 기록이 사흘 이상 쌓이면 더 정확해져요.' : ''}${houseYr ? ` 그리고 ${YRS}년 동안 한 살림은 돈으로 치면 약 ${manwon(houseYr * YRS)}어치예요.` : ''}`;
   const per = k === 'house' || k === 'rest' ? 30 : g.wpm, cupM = g.cupPrice * per, lunchM = 1000 * per, focus = document.activeElement?.dataset?.f;
   $('#gForks').innerHTML = `<button type="button" class="chip" data-f="coffee" aria-pressed="${FORK.coffee}">커피 하루 1잔 줄이기 · 월 +${esc(manwon(cupM))}</button><button type="button" class="chip" data-f="lunch" aria-pressed="${FORK.lunch}">점심 1천 원 아끼기 · 월 +${esc(manwon(lunchM))}</button>`;
@@ -1544,7 +1524,7 @@ async function renderCal() {
   if (ym !== ymOf(now) && !LOCAL() && !RM[ym]) { $('#cGrid').innerHTML = '<p class="cmsg">수첩에서 불러오는 중…</p>'; $('#cDay').innerHTML = ''; }
   const ok = await loadMonth(ym);
   if (tok !== CAL.tok) return;
-  if (!ok) { $('#cGrid').innerHTML = '<p class="cmsg">이 달 기록을 불러오지 못했어요. 인터넷을 확인하고 ‘오늘’이나 화살표를 다시 눌러 주세요.</p>'; $('#cSum').innerHTML = ''; $('#cUp').hidden = true; $('#cDay').innerHTML = ''; return; }
+  if (!ok) { $('#cGrid').innerHTML = '<p class="cmsg">이 달 기록을 불러오지 못했어요. 인터넷을 확인하고 ‘오늘’이나 화살표를 다시 눌러 주세요.</p>'; $('#cSum').innerHTML = ''; $('#cUp').hidden = true; $('#cDay').innerHTML = ''; $('#cMoney').hidden = true; return; }
   const first = new Date(y, m, 1).getDay(), last = lastDay(y, m), days = [];
   let max = 0;
   for (let i = 1; i <= last; i++) {
@@ -1568,6 +1548,22 @@ async function renderCal() {
   $('#cUp').hidden = !ups.length;
   $('#cUp').innerHTML = ups.length ? `<b>다가오는 일정</b>${ups.map(({ d, r }) => `<button type="button" data-d="${d.ds}"><span>${m + 1}/${d.i} (${WD[(first + d.i - 1) % 7]})</span>${esc(planText(r))}${r.place ? ` · ${esc(r.place)}` : ''}</button>`).join('')}` : '';
   renderDayPanel(CAL.sel);
+  renderCalMoney(y, m);
+}
+function renderCalMoney(y, m) {
+  const ym = `${y}-${pad(m + 1)}`, now = new Date(), cur = ymOf(now), el = $('#cMoney');
+  if (ym > cur) { el.hidden = true; return; }
+  const last = lastDay(y, m), upto = ym === cur ? now.getDate() : last, list = srcOf(ym).filter((r) => r.date.slice(0, 7) === ym && !isPlan(r));
+  const cats = {}, fixedSoFar = fixedTotal() * (upto / last);
+  list.filter((r) => num(r.amount) < 0 && !r.claim).forEach((r) => { cats[cat(r)] = (cats[cat(r)] || 0) - num(r.amount); });
+  if (fixedSoFar) cats['고정비'] = fixedSoFar;
+  const max = Math.max(1, ...Object.values(cats)), goal = num(S.foodGoal), claim = list.filter((r) => r.claim).reduce((a, r) => a - num(r.amount), 0), isCur = ym === cur;
+  el.hidden = false; $('#cMoneyT').textContent = `${m + 1}월 어디에 썼나요`;
+  $('#mBars').innerHTML = Object.keys(cats).length
+    ? Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="bar"><span>${esc(k)}</span><span class="t"><i style="width:${Math.max(3, (v / max) * 100)}%"></i></span><b class="num">${esc(won(v))}</b></div>`).join('')
+    : `<div class="empty" style="padding:4px 0 8px">${isCur ? '이번 달 쓴 돈 기록이 아직 없어요.' : '이 달에는 쓴 돈 기록이 없어요.'}</div>`;
+  const notes = [goal ? `식비 목표 ${won(goal)} 중 ${won(cats['식비'] || 0)} 썼어요 (${Math.round(((cats['식비'] || 0) / goal) * 100)}%)` : '', claim ? `회사에 청구할 돈: ${won(claim)} (쓴 돈에서는 뺐어요)` : '', isCur ? monthNote(now) : ''].filter(Boolean);
+  $('#cNotes').innerHTML = notes.map((x) => `<p class="note">${esc(x)}</p>`).join('');
 }
 function renderDayPanel(ds) {
   const now = new Date(), td = ymd(now), d = new Date(`${ds}T12:00:00`), future = ds > td, isT = ds === td;
@@ -1578,7 +1574,7 @@ function renderDayPanel(ds) {
   $('#cDay').innerHTML = `<div class="dhead"><h3>${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일${isT ? ' · 오늘' : ''}</h3>${hol ? `<span class="dhol">${esc(hol)}</span>` : ''}</div>`
     + (recs.length ? `<div class="kv">${kvHTML(dayKV(ds))}</div>` : '')
     + (route.length > 1 ? `<div class="droute" aria-label="다녀온 곳">${route.map((x) => `<span>${esc(x)}</span>`).join('<i>›</i>')}</div>` : '')
-    + (!future && recs.some((r) => r.kind !== '메모') ? `<p class="ddiary">${esc(diary(ds))}</p>` : '')
+    + (!future && recs.some((r) => r.kind !== '메모') ? `<div class="ddiary"><p>${esc(diary(ds))}</p><button type="button" class="dline" id="dLine"><svg class="ic"><use href="#i-pencil"/></svg>${L[ds] ? '한 줄 고치기 · 일기 복사' : '한 줄 남기기 · 일기 복사'}</button></div>` : '')
     + plans.map((r) => `<button type="button" class="dplan" data-plan="${esc(r.id)}"><svg class="ic"><use href="#i-cal"/></svg><span><b>${esc(r.memo || '일정')}</b><small>${r.via === '일정종일' ? '하루 종일' : esc(r.time)}${r.place ? ' · ' + esc(r.place) : ''}</small></span></button>`).join('')
     + `<div class="dacts">${canPlay ? '<button type="button" class="pri" id="dPlay"><svg class="ic"><use href="#i-play"/></svg>이날 다시 보기</button>' : ''}<button type="button" id="dPlan"><svg class="ic"><use href="#i-cal"/></svg>일정 추가</button>${future ? '' : '<button type="button" id="dAdd"><svg class="ic"><use href="#i-plus"/></svg>기록 추가</button>'}</div>`
     + (recs.length ? `<div class="dlist">${recs.map(rowHTML).join('')}</div>` : `<p class="note" style="padding:2px 0 6px">${future ? '다가오는 날이에요. 일정을 넣어 두면 그날 하루핀을 열 때 핀이가 미리 알려 줘요.' : isT ? '오늘은 아직 기록이 없어요.' : '이날은 기록이 없어요.'}</p>`);
@@ -1593,6 +1589,7 @@ $('#cUp').addEventListener('click', (e) => { const b = e.target.closest('[data-d
 $('#cDay').addEventListener('click', (e) => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.id === 'dPlay') return startReplay(CAL.sel);
+  if (t.id === 'dLine') return diarySheet(CAL.sel, true);
   if (t.id === 'dPlan') return planSheet(null, CAL.sel);
   if (t.id === 'dAdd') return confirmSheet([{ kind: '식비', place: '', amount: 0, date: CAL.sel, time: CAL.sel === ymd(new Date()) ? hm(new Date()) : '12:00', memo: '', claim: false }], `${mdOf(CAL.sel)} 기록 추가`, '쓴 돈이 없으면 종류를 ‘기타’로 바꾸고 장소만 적어도 ‘들른 곳’으로 남아요.');
   const id = t.dataset.plan || t.dataset.edit, r = id && recsOn(CAL.sel).find((x) => x.id === id);
@@ -1623,7 +1620,7 @@ function banner(msg, label, fn) {
   $('#banner').hidden = !msg; $('#bannerText').textContent = msg || '';
   const b = $('#bannerBtn'); b.hidden = !label; b.textContent = label || ''; b.onclick = fn || null;
 }
-const say = (m) => { $('#status').textContent = m || '키보드 마이크로 말하거나, 카드 결제 문자를 붙여넣어도 돼요.'; };
+const say = (m) => { const el = $('#status'); el.textContent = m || ''; el.hidden = !m; };
 let sheetBack = null;
 function openSheet(html, bind) { sheetBack = document.activeElement; $('#toast').hidden = true; $('#sheet').innerHTML = '<div class="grab"></div>' + html; $('#sheetWrap').hidden = false; bind?.($('#sheet')); $('#sheet h2')?.focus(); }
 function closeSheet() { $('#sheetWrap').hidden = true; $('#sheet').innerHTML = ''; sheetBack?.focus?.(); if (RP && RP.phase === 'done') stopReplay(); }
@@ -1719,7 +1716,7 @@ function quickSheet(kind) {
 const ACT_CHIPS = { 살림: ['청소', '빨래', '설거지', '요리', '장보기', '아이 돌봄', '정리'], 공부: ['수업', '자습', '과제', '독서', '인강'], 알바: [] };
 function actSheet(kind) {
   const names = ACT_CHIPS[kind] || [], durs = [15, 30, 60, 120], title = kind === '살림' ? '집안일' : kind;
-  openSheet(`<h2 id="sheetTitle" tabindex="-1">${title} 기록</h2><p>${kind === '살림' ? `한 일을 고르고 걸린 시간을 눌러요. 1시간을 ${won(hourVal())}으로 쳐요.` : kind === '알바' ? (num(S.wage) ? `시급 ${won(S.wage)}으로 알바비를 계산해요.` : '설정에 알바 시급을 넣으면 알바비가 계산돼요.') : '공부한 것을 고르고 시간을 눌러요.'}</p>
+  openSheet(`<h2 id="sheetTitle" tabindex="-1">${title} 기록</h2><p>${kind === '살림' ? `한 일을 고르고 걸린 시간을 눌러요. 1시간을 ${won(hourVal())}으로 쳐요.` : kind === '알바' ? (num(S.wage) ? `시급 ${won(S.wage)}으로 알바비를 계산해요.` : '⚙ 설정에 알바 시급을 넣으면 알바비가 계산돼요.') : '공부한 것을 고르고 시간을 눌러요.'}</p>
     ${names.length ? `<div class="chips" id="aName">${names.map((n, i) => `<button type="button" class="chip" aria-pressed="${i === 0}" data-n="${n}">${n}</button>`).join('')}</div>` : ''}
     <div class="chips" id="aDur">${durs.map((d) => `<button type="button" class="chip" aria-pressed="${d === 30}" data-d="${d}">${minText(d)}</button>`).join('')}</div>
     <div class="item"><input id="aMin" inputmode="numeric" placeholder="직접 입력 (분)" aria-label="걸린 시간 (분)"><input id="aMemo" maxlength="30" placeholder="메모 (선택)" aria-label="메모"></div>
@@ -1969,7 +1966,9 @@ function fillSettings() {
   $('#sWage').value = money(S.wage); $('#sBudget').value = money(S.budget); $('#sMonthIn').value = money(S.monthIn);
   $('#sHourVal').value = num(S.hourVal) ? money(S.hourVal) : ''; $('#sHourVal').placeholder = `${money(MINWAGE(new Date()))} (최저임금)`;
   setModeUI(MK());
-  $('#pInvite').hidden = !mapKey(); $('#pBackup').hidden = !LOCAL(); $('#bReconnect').hidden = LOCAL();
+  $('#pInvite').hidden = !mapKey(); $('#bkRow').hidden = !LOCAL(); $('#bReconnect').hidden = LOCAL();
+  $('#outTitle').textContent = LOCAL() ? '백업·내보내기' : '내보내기';
+  $('#outNote').textContent = LOCAL() ? '기록은 이 휴대폰 안에만 있어요. 백업 파일을 만들어 두면 새 휴대폰에서 그대로 불러올 수 있어요.' : '기록은 모두 내 구글 시트(하루핀 수첩)에 있어요. 이번 달 것만 엑셀 파일로 받을 수도 있어요.';
   const kk = mapKey() ? (kakaoReady ? ' · 카카오 지도 켜짐' : ' · 카카오 지도 확인 필요') : LOCAL() ? ' · 지도 열쇠 없음' : ' · 카카오 키 없음';
   $('#connText').textContent = LOCAL() ? `기록은 이 휴대폰에 저장돼요${kk}` : `${LOADSTATE === 'ok' ? '수첩 연결됨' : LOADSTATE ? `수첩 연결 안 됨 (${LOADSTATE})` : '수첩 확인 중'}${kk}`;
   const where = hasMain() ? `${mainName()}·집` : '집';
@@ -1985,6 +1984,7 @@ function setModeUI(k) {
   $('#lStart').textContent = { work: '출근 시간', study: '수업 시작', shop: '여는 시간' }[k] || '시작';
   $('#lEnd').textContent = { work: '퇴근 시간', study: '수업 끝', shop: '닫는 시간' }[k] || '끝';
   $('#lMonthIn').textContent = k === 'rest' ? '한 달 연금·고정 수입 (원)' : '한 달 용돈·고정 수입 (원)';
+  $('#moreSub').textContent = { work: '출퇴근 시간·요일·교통비·고정비·쉬는 날', study: '수업 시간·요일·교통비·식비 목표·고정비', shop: '여는 시간·요일·교통비·고정비·쉬는 날' }[k] || '식비 목표·나이·고정비';
   $('#lHol').textContent = k === 'work' ? '회사가 따로 쉬는 날 (줄마다 2027-02-16 처럼)' : '따로 쉬는 날 (방학·휴무일, 줄마다 2027-02-16 처럼)';
 }
 $('#sMode').addEventListener('change', (e) => {
@@ -2093,17 +2093,27 @@ $('#todayList').addEventListener('click', (e) => { const b = e.target.closest('[
 document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.v)));
 function show(v) {
   if (RP && v !== 'map') stopReplay();
+  if (v === 'set' && view !== 'set') { prevView = view; if (!setDirty) $('#setMore').open = false; }
   view = v;
-  ['map', 'cal', 'grow', 'money', 'set'].forEach((k) => { $('#v-' + k).hidden = k !== v; });
+  ['map', 'cal', 'grow', 'set'].forEach((k) => { $('#v-' + k).hidden = k !== v; });
   document.querySelectorAll('.tabs button').forEach((b) => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  if (v === 'set') $('#bSet').setAttribute('aria-current', 'page'); else $('#bSet').removeAttribute('aria-current');
   if (v === 'set') { if (!setDirty) fillSettings(); else ['home', 'work'].forEach((k) => { const st = document.querySelector(`.place[data-k="${k}"] .st`); if (st && hasPos(S[k])) { st.className = 'st ok'; st.textContent = '위치 정해짐'; } }); }
   render(); if (v === 'map') showMap(); window.scrollTo({ top: 0 });
 }
-$('#lineForm').addEventListener('submit', async (e) => {
-  e.preventDefault(); const date = ymd(new Date()), line = $('#line').value.trim().slice(0, 80);
-  L[date] = line; saveCache(); $('#line').blur(); await send('line', { date, line }).catch(() => {}); toast('오늘 한 줄을 남겼어요');
-});
-$('#bCopy').onclick = async () => { try { await navigator.clipboard.writeText(summaryText(new Date())); toast('오늘 요약을 복사했어요'); } catch { toast('복사하지 못했어요'); } };
+$('#bSet').onclick = () => show(view === 'set' ? prevView : 'set');
+$('#setBack').onclick = () => show(prevView || 'map');
+
+/* ---------- 저녁 한 줄: 오늘 하루 다시 볼까요? ---------- */
+function eveCheck(now) {
+  const el = $('#eve'), td = ymd(now), t = today(now);
+  const busy = hasMain() && t.cin && !t.cout && nowMinOf(now) < toMin(S.end) + 120;
+  const on = now.getHours() >= 20 && view === 'map' && !RP && !picking && $('#banner').hidden && jget('eve', '') !== td && !busy && t.list.some((r) => r.kind !== '메모');
+  if (on && el.hidden) $('#eveSub').textContent = MK() === 'house' ? '오늘 한 일을 다시 보고, 끝에 거울 일기가 나와요' : '다녀온 곳을 따라가고, 끝에 거울 일기가 나와요';
+  el.hidden = !on;
+}
+$('#eveGo').onclick = () => { const td = ymd(new Date()); jset('eve', td); $('#eve').hidden = true; if (map && window.kakao?.maps?.Polyline) startReplay(td); else diarySheet(td); };
+$('#eveX').onclick = () => { jset('eve', ymd(new Date())); $('#eve').hidden = true; toast('내일 저녁에 다시 물어볼게요'); };
 $('#bExport').onclick = () => {
   const ym = ymOf(new Date()), rows = R.filter((r) => r.date.slice(0, 7) === ym).sort((a, b) => (`${a.date}${a.time}` > `${b.date}${b.time}` ? 1 : -1)), q = (s) => `"${String(s ?? '').replace(/"/g, '""')}"`;
   const csv = '﻿' + ['날짜,시간,종류,장소,금액,메모,회사청구,입력'].concat(rows.map((r) => [r.date, r.time, r.kind, r.place, num(r.amount), r.memo, r.claim ? '예' : '', r.via].map(q).join(','))).join('\r\n');
@@ -2182,7 +2192,7 @@ $('#oHere').onclick = async () => {
   $('#oErr').textContent = ''; $('#oHere').disabled = true;
   const g = await locate(true); $('#oHere').disabled = false;
   if (!g) { $('#oErr').textContent = '위치를 찾지 못했어요. 위치 권한을 허용하거나, 이름으로 찾거나, 나중에 정해 주세요.'; return; }
-  if (g.acc > 300) toast(`위치가 조금 부정확해요 (약 ${Math.round(g.acc)}m). 설정에서 언제든 고칠 수 있어요`);
+  if (g.acc > 300) toast(`위치가 조금 부정확해요 (약 ${Math.round(g.acc)}m). ⚙ 설정에서 언제든 고칠 수 있어요`);
   oSet(g.lat, g.lng);
 };
 $('#oSearch').addEventListener('submit', async (e) => {
