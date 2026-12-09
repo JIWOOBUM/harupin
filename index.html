@@ -144,6 +144,16 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 #onb h1:focus{outline:none}
 .oinapp{margin:12px 0 0;padding:12px 14px;border-radius:16px;background:var(--sunSoft);font-size:14.5px;font-weight:700;line-height:1.45}
 .oinapp .wide{display:flex;margin:10px 0 6px;text-decoration:none}.oinapp small{display:block;color:var(--sub);font-weight:600}
+.isteps{margin:8px 0 2px;padding:0;list-style:none;counter-reset:is}
+.isteps li{counter-increment:is;display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:15.5px;line-height:1.45;color:var(--ink)}
+.isteps li::before{content:counter(is);flex:none;width:26px;height:26px;border-radius:50%;background:var(--coral);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+.inote{font-size:13px!important;color:var(--sub)!important;margin:8px 0 0!important;line-height:1.5}
+.iguide{margin:14px 0 0;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.iguide>b{font-size:15.5px}
+.iok{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;border-radius:18px;background:var(--mintSoft);color:var(--ink);font-size:15px;line-height:1.5}
+.iok .ic{font-size:22px;color:var(--mint);flex:none;margin-top:1px}
+#oStart.olink{margin:14px auto 0;text-align:center}
+#isBox .wide{width:100%;margin:12px 0 0}
 </style>
 <section class="setup onb" id="onb" hidden>
   <div class="logo"><span class="dot"><svg class="ic"><use href="#i-map"/></svg></span>하루핀</div>
@@ -174,6 +184,13 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
     <label for="oName">뭐라고 불러 드릴까요?</label><input id="oName" maxlength="10" autocomplete="off" placeholder="예: 민지">
     <div id="oNumWrap"><label for="oNum" id="oNumL"></label><input id="oNum" inputmode="numeric" autocomplete="off"></div>
     <button type="button" class="wide" id="oGo">시작하기</button>
+  </div>
+  <div class="ostep" data-s="4" hidden>
+    <p class="okick" id="oKick4"></p>
+    <h1 tabindex="-1">홈 화면에 하루핀을 설치해요</h1>
+    <p>설치하면 다른 앱처럼 아이콘을 눌러 바로 열 수 있어요. 돈은 들지 않아요.</p>
+    <div id="oInstBox"></div>
+    <button type="button" class="wide" id="oStart">시작하기</button>
   </div>
 </section>
 <section class="setup" id="setup" hidden>
@@ -266,6 +283,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .picking button{margin-left:auto;border:0;border-radius:12px;padding:6px 12px;background:var(--bg);color:var(--ink);font-weight:800}
 </style>
 <section class="view" id="v-map">
+  <div class="guide1" id="guide1" hidden role="region" aria-label="처음 하루 사용법"><div class="gh"><b>처음 하루, 이렇게 써요</b><button type="button" id="g1X" aria-label="사용법 닫기"><svg class="ic"><use href="#i-x"/></svg></button></div><ol id="g1List"></ol><p class="g1note" id="g1Note" hidden>아직 설치 안 했다면: ⚙ 설정 → 도움말 → 홈 화면에 설치</p><button type="button" class="wide soft" id="g1Ok">알겠어요</button></div>
   <div class="eve" id="eve" hidden><button type="button" class="evego" id="eveGo"><svg class="ic mo"><use href="#i-moon"/></svg><span class="et"><b>오늘 하루 다시 볼까요?</b><small id="eveSub">다녀온 곳을 따라가고, 끝에 거울 일기가 나와요</small></span><span class="pl"><svg class="ic"><use href="#i-play"/></svg></span></button><button type="button" class="evex" id="eveX" aria-label="오늘은 그만 보기"><svg class="ic"><use href="#i-x"/></svg></button></div>
   <div class="mapwrap" id="mapwrap">
     <div id="map" role="application" aria-label="카카오 지도: 집, 자주 가는 곳, 오늘 다녀간 곳, 지금 내 위치"></div>
@@ -278,6 +296,15 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
   </div>
 
 <style>
+.guide1{margin:0 12px 10px;padding:12px 14px 4px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(15,27,51,.06);animation:evein .35s ease-out}
+.guide1 .gh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.guide1 .gh b{font-size:16px}
+.guide1 .gh button{width:44px;height:44px;border:0;background:none;color:var(--sub);display:grid;place-items:center;font-size:15px;margin:-10px -10px -10px 0;flex:none}
+.guide1 ol{margin:4px 0 0;padding:0;list-style:none;counter-reset:g}
+.guide1 li{counter-increment:g;display:flex;gap:10px;padding:6px 0;font-size:14.5px;line-height:1.5}
+.guide1 li::before{content:counter(g);flex:none;width:24px;height:24px;border-radius:50%;background:var(--coralSoft);color:var(--coral);font-weight:800;font-size:13px;display:grid;place-items:center;margin-top:1px}
+.guide1 .g1note{margin:2px 0 0;font-size:12.5px;color:var(--sub);font-weight:600}
+.guide1 .wide{width:100%;margin:8px 0 10px}
 .eve{display:flex;align-items:stretch;margin:0 12px 10px;background:light-dark(#15213B,#26345C);color:#fff;border-radius:20px;box-shadow:0 8px 20px rgba(15,27,51,.2);animation:evein .35s ease-out}
 @keyframes evein{from{transform:translateY(-6px);opacity:0}}
 .evego{flex:1;display:flex;align-items:center;gap:12px;border:0;background:none;color:inherit;text-align:left;padding:10px 4px 10px 14px;min-height:60px;font-family:inherit;border-radius:20px 0 0 20px}
@@ -525,6 +552,8 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
   <div class="panel" id="pInvite" hidden><h3>친구에게 하루핀 보내기</h3>
     <p class="note">카카오톡으로 초대 링크를 보내요. 링크에는 지도를 여는 열쇠만 들어가고, 내 기록과 수첩 주소·비밀번호는 들어가지 않아요. 받은 사람의 기록은 그 사람 휴대폰에만 저장돼요.</p>
     <button type="button" class="wide" id="bInvite"><svg class="ic"><use href="#i-send"/></svg>초대 링크 보내기</button></div>
+  <div class="panel" id="pHelp"><h3>도움말</h3>
+    <div class="acts2" style="padding:0 14px;margin-top:4px"><button type="button" class="wide soft" id="bGuide">처음 하루 사용법</button><button type="button" class="wide soft" id="bInstHelp">홈 화면에 설치</button></div></div>
   <div class="panel" id="pOut"><h3 id="outTitle">내보내기</h3>
     <p class="note" id="outNote"></p>
     <div class="acts2" id="bkRow" style="padding:0 14px;margin:6px 0 0"><button type="button" class="wide soft" id="bBackup"><svg class="ic"><use href="#i-download"/></svg>백업 만들기</button><button type="button" class="wide soft" id="bRestore">백업 불러오기</button></div>
@@ -1126,12 +1155,12 @@ function piniSays(now, t, m) {
   if (t.cout) return k === 'study' ? `오늘 공부 ${minText(studyMin(t.date, h))}! 수고했어요` : `오늘 손에 남은 돈 ${sgn(t.left)}! 수고했어요`;
   if (onLeave(t.date)) return k === 'work' ? `연차 날! 쉬어도 ${approx(t.earned)}이 쌓여요` : '오늘은 쉬는 날이에요. 푹 쉬어요!';
   if (!isWorkday(now)) return t.cin ? `쉬는 날에도 ${IN}! 오늘은 일찍 쉬어요` : isHol(now) ? '오늘은 쉬는 날이에요. 푹 쉬어요!' : h < 720 ? `${name}느긋한 주말 아침이에요!` : '주말엔 푹 쉬어요!';
-  if (!t.cin) return h < toMin(S.start) ? `${name}좋은 아침! ${pl}에 도착하면 제가 알아서 ${eul(IN)} 적어요` : `${pl}에 도착하면 ${iga(IN)} 저절로 적혀요`;
+  if (!t.cin) return h < toMin(S.start) ? `${name}좋은 아침! ${pl}에 가면 하루핀을 한 번 열어 줘요` : `${pl}에서 하루핀을 열면 ${iga(IN)} 저절로 적혀요`;
   if (k === 'study') return h < toMin(S.start) ? `${IN} 완료! ${S.start}부터 공부 시간이 쌓여요` : h >= toMin(S.end) ? `수업 끝! 오늘 공부 ${minText(studyMin(t.date, h))}` : `오늘 공부 ${minText(studyMin(t.date, h))} 쌓였어요!`;
   if (k === 'shop') { const inc = incomeOf(t.list); return inc ? `오늘 매출 ${approx(inc)}! 힘내요` : '매출이 생기면 ‘매출 35만 원’처럼 알려 줘요'; }
   if (h < toMin(S.start)) return `출근 완료! ${S.start}부터 하루치가 쌓여요`;
   if (h >= toMin(S.lunchStart) && h < toMin(S.lunchEnd)) return t.list.some((r) => r.kind === '식비' && toMin(r.time) >= toMin(S.lunchStart) - 30) ? '점심 기록 완료! 오후도 힘내요' : '점심 맛있게! 뭐 먹었는지 알려 줘요';
-  if (h >= toMin(S.end)) return '오늘 일 끝! 집에 도착하면 퇴근이 적혀요';
+  if (h >= toMin(S.end)) return '오늘 일 끝! 집에 와서 하루핀을 열면 퇴근이 적혀요';
   return `벌써 ${approx(t.earned)} 넘게 벌었어요!`;
 }
 
@@ -1198,10 +1227,11 @@ function render() {
   renderBtns(t); if ($('#talk').placeholder !== M().eg) $('#talk').placeholder = M().eg;
   const list = [...t.list].reverse();
   $('#todayHead').textContent = list.length ? `오늘 기록 ${list.length}건 · 눌러서 고치기` : '오늘 기록';
-  $('#todayList').innerHTML = list.length ? list.map(rowHTML).join('') : `<div class="empty">아직 기록이 없어요. ${hasMain() ? `${mainName()}에 도착하면 ${iga(KN('출근'))} 저절로 적혀요.` : MK() === 'house' ? '‘청소 30분’처럼 말하거나 집안일 버튼을 눌러 보세요.' : '오늘 쓴 돈이나 다녀온 곳을 말로 알려 주세요.'}<small>입력칸에 말하듯 적거나, 키보드 마이크로 말하거나, 카드 결제 문자를 붙여넣어도 돼요.</small></div>`;
+  $('#todayList').innerHTML = list.length ? list.map(rowHTML).join('') : `<div class="empty">아직 기록이 없어요. ${hasMain() ? `${mainName()}에서 하루핀을 열면 ${iga(KN('출근'))} 저절로 적혀요.` : MK() === 'house' ? '‘청소 30분’처럼 말하거나 집안일 버튼을 눌러 보세요.' : '오늘 쓴 돈이나 다녀온 곳을 말로 알려 주세요.'}<small>입력칸에 말하듯 적거나, 키보드 마이크로 말하거나, 카드 결제 문자를 붙여넣어도 돼요.</small></div>`;
   renderMirror(now);
   if (view === 'grow') renderGrow(now);
   if (view === 'cal') renderCal();
+  guideCheck();
   eveCheck(now);
 }
 const kvHTML = (kv) => kv.map(([a, b, c]) => `<div><small>${esc(a)}</small><b class="num ${c || ''}">${esc(b)}</b></div>`).join('');
@@ -1966,7 +1996,7 @@ function fillSettings() {
   $('#sWage').value = money(S.wage); $('#sBudget').value = money(S.budget); $('#sMonthIn').value = money(S.monthIn);
   $('#sHourVal').value = num(S.hourVal) ? money(S.hourVal) : ''; $('#sHourVal').placeholder = `${money(MINWAGE(new Date()))} (최저임금)`;
   setModeUI(MK());
-  $('#pInvite').hidden = !mapKey(); $('#bkRow').hidden = !LOCAL(); $('#bReconnect').hidden = LOCAL();
+  $('#pInvite').hidden = !mapKey(); $('#bkRow').hidden = !LOCAL(); $('#bReconnect').hidden = LOCAL(); $('#bInstHelp').hidden = !canGuideInstall();
   $('#outTitle').textContent = LOCAL() ? '백업·내보내기' : '내보내기';
   $('#outNote').textContent = LOCAL() ? '기록은 이 휴대폰 안에만 있어요. 백업 파일을 만들어 두면 새 휴대폰에서 그대로 불러올 수 있어요.' : '기록은 모두 내 구글 시트(하루핀 수첩)에 있어요. 이번 달 것만 엑셀 파일로 받을 수도 있어요.';
   const kk = mapKey() ? (kakaoReady ? ' · 카카오 지도 켜짐' : ' · 카카오 지도 확인 필요') : LOCAL() ? ' · 지도 열쇠 없음' : ' · 카카오 키 없음';
@@ -2043,7 +2073,7 @@ $('#setForm').addEventListener('submit', async (e) => {
 });
 $('#bReconnect').onclick = () => showSetup(true);
 $('#bInvite').onclick = async () => {
-  const url = `${location.origin}${location.pathname}#m=${encodeURIComponent(mapKey())}`, text = '하루핀: 거울 속 내가 나의 하루를 따라 해요. 기록은 각자 휴대폰에만 저장돼요.';
+  const url = `${location.origin}${location.pathname}#m=${encodeURIComponent(mapKey())}`, text = '하루핀: 거울 속 내가 나의 하루를 따라 해요. 링크를 누르면 설치까지 차례로 안내해 줘요. 기록은 각자 휴대폰에만 저장돼요.';
   try { if (navigator.share) { await navigator.share({ title: '하루핀', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(`${text}\n${url}`); toast('초대 링크를 복사했어요. 카카오톡에 붙여 넣어 보내요'); } catch { toast('복사하지 못했어요'); }
 };
@@ -2108,12 +2138,39 @@ $('#setBack').onclick = () => show(prevView || 'map');
 function eveCheck(now) {
   const el = $('#eve'), td = ymd(now), t = today(now);
   const busy = hasMain() && t.cin && !t.cout && nowMinOf(now) < toMin(S.end) + 120;
-  const on = now.getHours() >= 20 && view === 'map' && !RP && !picking && $('#banner').hidden && jget('eve', '') !== td && !busy && t.list.some((r) => r.kind !== '메모');
+  const on = now.getHours() >= 20 && view === 'map' && !RP && !picking && $('#banner').hidden && $('#guide1').hidden && jget('eve', '') !== td && !busy && t.list.some((r) => r.kind !== '메모');
   if (on && el.hidden) $('#eveSub').textContent = MK() === 'house' ? '오늘 한 일을 다시 보고, 끝에 거울 일기가 나와요' : '다녀온 곳을 따라가고, 끝에 거울 일기가 나와요';
   el.hidden = !on;
 }
 $('#eveGo').onclick = () => { const td = ymd(new Date()); jset('eve', td); $('#eve').hidden = true; if (map && window.kakao?.maps?.Polyline) startReplay(td); else diarySheet(td); };
 $('#eveX').onclick = () => { jset('eve', ymd(new Date())); $('#eve').hidden = true; toast('내일 저녁에 다시 물어볼게요'); };
+
+/* ---------- 처음 하루 사용법: 새로 시작한 사람에게 '알겠어요'를 누를 때까지 ---------- */
+function guideItems() {
+  const k = MK(), IN = KN('출근'), OUT = KN('퇴근'), pl = mainName();
+  const a = hasMain()
+    ? (hasPos(S.work) ? `${pl}에 도착하면 하루핀을 한 번 열어요. ${iga(IN)} 저절로 적혀요. 집에 와서 열면 ${OUT}도 적혀요.`
+      : `⚙ 설정에서 ${pl} 위치부터 정해요. 그다음엔 ${pl}에서 하루핀을 열면 ${iga(IN)} 저절로 적혀요.`)
+    : k === 'house' ? '집안일을 하면 ‘집안일’ 단추를 누르거나 ‘청소 30분’처럼 적어요. 살림이 돈으로 쌓여요.'
+    : '밖에 다녀오면 ‘공원 다녀왔어’처럼 적어요. 거울 속 나도 같이 다녀와요.';
+  return [a, `쓴 돈이나 한 일은 아래 입력칸에 한 줄로 적어요. ${M().eg} · 카드 결제 문자를 붙여 넣어도 돼요.`, '기록한 날 저녁 8시가 지나면 지도 위에 ‘오늘 하루 다시 볼까요?’가 떠요. 누르면 거울 속 내가 오늘을 다시 보여 줘요.'];
+}
+function guideCheck() {
+  const el = $('#guide1'), on = view === 'map' && !RP && !picking && jget('guide1', null) === false;
+  if (on) { const h = guideItems().map((x) => `<li><span>${esc(x)}</span></li>`).join(''); if ($('#g1List').innerHTML !== h) $('#g1List').innerHTML = h; $('#g1Note').hidden = !canGuideInstall() || instDone; }
+  el.hidden = !on;
+}
+const guideOff = () => { jset('guide1', true); $('#guide1').hidden = true; render(); };
+$('#g1Ok').onclick = guideOff; $('#g1X').onclick = guideOff;
+$('#bGuide').onclick = () => { jset('guide1', false); show('map'); };
+$('#bInstHelp').onclick = () => {
+  let mode = 'start';
+  openSheet(`<h2 id="sheetTitle" tabindex="-1">홈 화면에 하루핀 설치</h2><p>설치하면 다른 앱처럼 아이콘을 눌러 바로 열 수 있어요. 돈은 들지 않아요.</p><div id="isBox"></div>`, (el) => {
+    const box = el.querySelector('#isBox'), draw = () => { box.innerHTML = instHTML(mode); };
+    draw();
+    box.addEventListener('click', async (e) => { if (!e.target.closest('[data-inst="go"]')) return; mode = await runInstall(); draw(); });
+  });
+};
 $('#bExport').onclick = () => {
   const ym = ymOf(new Date()), rows = R.filter((r) => r.date.slice(0, 7) === ym).sort((a, b) => (`${a.date}${a.time}` > `${b.date}${b.time}` ? 1 : -1)), q = (s) => `"${String(s ?? '').replace(/"/g, '""')}"`;
   const csv = '﻿' + ['날짜,시간,종류,장소,금액,메모,회사청구,입력'].concat(rows.map((r) => [r.date, r.time, r.kind, r.place, num(r.amount), r.memo, r.claim ? '예' : '', r.via].map(q).join(','))).join('\r\n');
@@ -2142,13 +2199,43 @@ $('#setupForm').addEventListener('submit', async (e) => {
   jset('cfg', CFG); location.reload();
 });
 
-let installEvt = null;
+let installEvt = null, instDone = false;
+const isAndroid = () => /Android/i.test(navigator.userAgent);
+const isStandalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch { return false; } };
+const canGuideInstall = () => isAndroid() && !isStandalone() && !/KAKAOTALK/i.test(navigator.userAgent);
+function installSteps() {
+  const sam = /SamsungBrowser/i.test(navigator.userAgent);
+  const st = sam ? ['화면 오른쪽 아래 <b>≡</b>(메뉴)를 눌러요', '<b>현재 페이지 추가</b>를 눌러요', '<b>홈 화면</b>을 고르고 <b>추가</b>를 눌러요']
+    : ['주소창 옆 <b>⋮</b>(점 세 개)를 눌러요', '<b>홈 화면에 추가</b>를 눌러요', '<b>설치</b>(또는 추가)를 눌러요'];
+  return `<ol class="isteps">${st.map((x) => `<li><span>${x}</span></li>`).join('')}</ol><p class="inote">아이콘이 홈 화면에 안 보이면 앱 목록(홈 화면을 위로 밀면 나오는 곳)에서 하루핀을 찾아요.${sam ? '' : ' 다른 인터넷 앱이면 메뉴에서 ‘홈 화면에 추가’를 찾아요.'}</p>`;
+}
+function instHTML(mode) {
+  if (instDone || mode === 'done') return '<div class="iok"><svg class="ic"><use href="#i-check"/></svg><span><b>설치했어요!</b> 이제부터 하루핀 아이콘을 눌러 열어요. 홈 화면에 안 보이면 앱 목록에 있어요.</span></div>';
+  if (installEvt && mode !== 'manual') return '<button type="button" class="wide" data-inst="go"><svg class="ic"><use href="#i-download"/></svg>설치하기</button><p class="inote">누르면 ‘앱 설치’ 창이 떠요. 거기서 <b>설치</b>를 한 번 더 눌러요.</p>';
+  return `<div class="iguide"><b>이렇게 설치해요</b>${installSteps()}</div>`;
+}
+async function runInstall() {
+  const e = installEvt; if (!e) return 'manual';
+  installEvt = null;
+  try { await e.prompt(); const c = await e.userChoice; if (c && c.outcome === 'accepted') { instDone = true; return 'done'; } return 'manual'; } catch { return 'manual'; }
+}
+const OI = { mode: 'start' };
+const stepOn = (n) => !$('#onb').hidden && !document.querySelector(`#onb .ostep[data-s="${n}"]`).hidden;
+function renderOInst() {
+  const done = instDone || OI.mode === 'done', one = !!installEvt && OI.mode !== 'manual' && !done;
+  $('#oInstBox').innerHTML = instHTML(done ? 'done' : OI.mode);
+  const b = $('#oStart');
+  b.className = one ? 'olink' : 'wide';
+  b.textContent = done ? '시작하기' : one ? '나중에 설치하고 시작할게요' : '다 했어요, 시작하기';
+}
+$('#oInstBox').addEventListener('click', async (e) => { if (!e.target.closest('[data-inst="go"]')) return; OI.mode = await runInstall(); renderOInst(); });
+window.addEventListener('appinstalled', () => { instDone = true; installEvt = null; if (stepOn(4)) renderOInst(); else toast('하루핀을 설치했어요. 이제 아이콘으로 열어요'); });
 function offerInstall() {
   if (!installEvt || !booted || jget('installAsked', false)) return;
   jset('installAsked', true);
   banner('하루핀을 홈 화면에 앱 아이콘으로 만들까요?', '만들기', async () => { banner(''); try { await installEvt.prompt(); } catch {} installEvt = null; });
 }
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; offerInstall(); });
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; offerInstall(); if (stepOn(4) && OI.mode === 'start') renderOInst(); });
 
 /* ---------- 처음 화면: 질문 하나로 시작 ---------- */
 const OB = { mode: '', stage: 'home', home: null, work: null, look: 'short' };
@@ -2162,13 +2249,13 @@ function oStep(n) {
   document.querySelectorAll('#onb .ostep').forEach((s) => { s.hidden = Number(s.dataset.s) !== n; });
   window.scrollTo({ top: 0 }); document.querySelector(`#onb .ostep[data-s="${n}"] h1`)?.focus({ preventScroll: true });
 }
-const oTotal = () => (MODES[OB.mode].place ? 3 : 2);
+const oTotal = () => (MODES[OB.mode].place ? 3 : 2) + (canGuideInstall() ? 1 : 0);
 function oPlace(stage) {
   const md = MODES[OB.mode], home = stage === 'home', nm = home ? '집' : md.place;
   OB.stage = stage;
   $('#oKick').textContent = `${home ? 1 : 2} / ${oTotal()}`;
   $('#oH2').textContent = `${eun(nm)} 어디예요?`;
-  $('#oP2').textContent = home ? '집에 오면 거울 속 나도 집으로 와요. 집 위치는 이 휴대폰에만 저장돼요.' : `${md.place}에 도착하면 ${iga(md.in)} 저절로 적혀요.`;
+  $('#oP2').textContent = home ? '집에 오면 거울 속 나도 집으로 와요. 집 위치는 이 휴대폰에만 저장돼요.' : `${md.place}에 도착해서 하루핀을 열면 ${iga(md.in)} 저절로 적혀요.`;
   $('#oHere').textContent = `지금 있는 곳이 ${ye(nm)}`;
   $('#oQ').value = ''; $('#oQ').placeholder = home ? '아파트·건물 이름으로 찾기' : `${md.place} 이름으로 찾기`;
   $('#oRes').innerHTML = ''; $('#oErr').textContent = '';
@@ -2179,7 +2266,8 @@ function oNext() { if (OB.stage === 'home' && MODES[OB.mode].place) oPlace('work
 function oSet(lat, lng, extra = {}) { OB[OB.stage] = { lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6, ...extra }; oNext(); }
 function oLast() {
   const k = OB.mode, lab = { work: ['한 달 실수령액 (원)', '넣으면 1분마다 번 돈이 쌓여요'], study: ['알바 시급 (원)', '알바를 하면 넣어 주세요'], house: ['한 달 생활비 (원)', '넣으면 남은 생활비를 알려 줘요'], rest: ['한 달 생활비 (원)', '넣으면 하루에 쓸 돈을 알려 줘요'] }[k];
-  $('#oKick3').textContent = `${oTotal()} / ${oTotal()}`;
+  $('#oKick3').textContent = `${oTotal() - (canGuideInstall() ? 1 : 0)} / ${oTotal()}`;
+  $('#oGo').textContent = canGuideInstall() ? '다음' : '시작하기';
   $('#oNumWrap').hidden = !lab;
   if (lab) { $('#oNumL').textContent = lab[0]; $('#oNum').placeholder = lab[1]; }
   $('#oLook').innerHTML = [['short', '짧은 머리'], ['long', '긴 머리']].map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${OB.look === v}" style="--long:${v === 'long' ? 'inline' : 'none'}"><svg viewBox="-6 -4 112 146" aria-hidden="true"><use href="#me"/></svg>${t}</button>`).join('');
@@ -2211,13 +2299,23 @@ $('#oGo').onclick = () => {
     home: { ...DEFAULTS.home, ...(OB.home || {}) }, work: { ...DEFAULTS.work, name: md.place || '회사', ...(OB.work || {}) } };
   if (k === 'work') st.netPay = v; else if (k === 'study') st.wage = v; else if (k === 'house' || k === 'rest') st.budget = v;
   try { localApi('settings', { settings: st }); } catch { toast('저장 공간이 모자라요'); return; }
-  S = { ...DEFAULTS, ...st }; R = []; L = {};
-  startApp();
-  toast(`${S.name ? S.name + '님, ' : ''}반가워요! 오늘부터 거울 속 내가 따라 해요`);
+  S = { ...DEFAULTS, ...st }; R = []; L = {}; jset('guide1', false);
+  if (canGuideInstall()) { jset('installAsked', true); OI.mode = 'start'; $('#oKick4').textContent = `${oTotal()} / ${oTotal()}`; renderOInst(); oStep(4); return; }
+  oBegin();
 };
+function oBegin() { startApp(); toast(`${S.name ? S.name + '님, ' : ''}반가워요! 오늘부터 거울 속 내가 따라 해요`); }
+$('#oStart').onclick = oBegin;
 
 /* ---------- 시작 ---------- */
+/* 카카오톡 안에서 열리면 크롬 같은 바깥 인터넷 앱으로 한 번 넘겨요. 안 넘어가면 첫 화면의 '크롬으로 열기' 단추가 남아 있어요. */
+function kakaoJump() {
+  if (!/KAKAOTALK/i.test(navigator.userAgent)) return;
+  try { if (sessionStorage.getItem('harupin.kj')) return; sessionStorage.setItem('harupin.kj', '1'); } catch {}
+  const url = location.href, go = () => { try { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); } catch {} };
+  if (document.readyState === 'complete') setTimeout(go, 300); else window.addEventListener('load', () => setTimeout(go, 300), { once: true });
+}
 async function boot() {
+  kakaoJump();
   readLink();
   if (CFG.u && !CFG.k) { showSetup(); return; }
   if (LOCAL() && !MODES[dbGet().settings.mode]) { showOnboard(); return; }
