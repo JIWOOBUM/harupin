@@ -530,6 +530,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
       <div data-m="study"><label for="sWage">알바 시급 (원)</label><input id="sWage" inputmode="numeric" placeholder="없으면 비워 두기"></div>
       <div data-m="study house rest"><label for="sBudget">한 달 생활비 (원)</label><input id="sBudget" inputmode="numeric" placeholder="없으면 비워 두기"></div>
       <div data-m="house"><label for="sHourVal">살림 1시간의 값 (원)</label><input id="sHourVal" inputmode="numeric"></div>
+      <div data-m="shop"><label for="sTax">세금 몫 떼어 두기 (매출의 %)</label><input id="sTax" inputmode="numeric" placeholder="예: 10, 안 하면 비워 두기"></div>
     </div>
     <details class="more2" id="setMore"><summary><b>자세히</b><small id="moreSub"></small></summary>
     <div data-m="work study shop"><label>자동 기록 거리 (이 안에 들어오면 도착)</label>
@@ -609,18 +610,18 @@ const num = (v) => { const n = Number(String(v ?? '').replace(/[^0-9.-]/g, ''));
 const approx = (n) => { n = Math.max(0, Math.floor(n || 0)); if (n < 1000) return n.toLocaleString('ko-KR') + '원'; const man = Math.floor(n / 10000), chun = Math.floor((n % 10000) / 1000); return `${man ? man + '만 ' : ''}${chun ? chun + '천 ' : ''}원`; };
 const WD = '일월화수목금토';
 const KINDS = ['식비', '커피', '교통', '쇼핑', '생활', '의료', '경조사', '자동차', '기타', '수입', '출근', '퇴근', '외근', '연차', '메모'];
-const KICON = { 출근: 'work', 퇴근: 'home', 식비: 'meal', 커피: 'coffee', 교통: 'subway', 쇼핑: 'bag', 생활: 'receipt', 의료: 'heart', 경조사: 'gift', 자동차: 'car', 기타: 'receipt', 수입: 'coins', 외근: 'brief', 연차: 'leave', 메모: 'note', 살림: 'home', 공부: 'note', 알바: 'brief' };
-const KTONE = { 출근: 'var(--coralSoft)', 퇴근: 'var(--blueSoft)', 식비: 'var(--sunSoft)', 커피: 'var(--mintSoft)', 교통: 'var(--blueSoft)', 수입: 'var(--mintSoft)', 연차: 'var(--mintSoft)', 살림: 'var(--blueSoft)', 공부: 'var(--sunSoft)', 알바: 'var(--mintSoft)' };
-const PINC = { 식비: '#FFC857', 커피: '#86DDC6', 쇼핑: '#F7B2C4', 외근: '#B9C8F5', 의료: '#F7B2C4' };
-const PLACE_KINDS = ['식비', '커피', '쇼핑', '생활', '외근', '의료', '기타', '자동차'];
+const KICON = { 경비: 'receipt', 출근: 'work', 퇴근: 'home', 식비: 'meal', 커피: 'coffee', 교통: 'subway', 쇼핑: 'bag', 생활: 'receipt', 의료: 'heart', 경조사: 'gift', 자동차: 'car', 기타: 'receipt', 수입: 'coins', 외근: 'brief', 연차: 'leave', 메모: 'note', 살림: 'home', 공부: 'note', 알바: 'brief' };
+const KTONE = { 경비: 'var(--coralSoft)', 출근: 'var(--coralSoft)', 퇴근: 'var(--blueSoft)', 식비: 'var(--sunSoft)', 커피: 'var(--mintSoft)', 교통: 'var(--blueSoft)', 수입: 'var(--mintSoft)', 연차: 'var(--mintSoft)', 살림: 'var(--blueSoft)', 공부: 'var(--sunSoft)', 알바: 'var(--mintSoft)' };
+const PINC = { 경비: '#F25A47', 식비: '#FFC857', 커피: '#86DDC6', 쇼핑: '#F7B2C4', 외근: '#B9C8F5', 의료: '#F7B2C4' };
+const PLACE_KINDS = ['식비', '커피', '쇼핑', '생활', '외근', '의료', '기타', '자동차', '경비'];
 const cat = (r) => (r.kind === '출근' || r.kind === '퇴근' ? '교통' : r.kind);
 const DEFAULTS = { name: '', home: { name: '집', area: '', q: '', lat: null, lng: null }, work: { name: '회사', area: '', q: '', lat: null, lng: null }, radius: 250, workDays: [1, 2, 3, 4, 5], start: '09:00', end: '18:00', lunchStart: '12:00', lunchEnd: '13:00', fare: 0, fareMemo: '교통비', netPay: 0, payday: 25, fixed: [], foodGoal: 0, holidays: [], age: null, mode: '', look: 'short', wage: 0, hourVal: 0, budget: 0, monthIn: 0 };
 /* ---------- 생활 방식 5가지: 같은 거울 엔진, 주인공 숫자만 바뀜 ---------- */
 const MODES = {
   work: { title: '회사에 다녀요', sub: '출근·퇴근이 저절로 적히고, 번 돈이 1분마다 쌓여요', icon: 'brief', place: '회사', pIcon: 'work', in: '출근', out: '퇴근', days: [1, 2, 3, 4, 5], start: '09:00', end: '18:00', ls: '12:00', le: '13:00', btns: ['in', 'out', 'meal', 'coffee', 'etc'], eg: '예: 점심 국밥 9천 원' },
-  study: { title: '학교에 다녀요', sub: '대학생·수험생 · 학교에 있는 시간이 공부 시간으로 쌓여요', icon: 'note', place: '학교', pIcon: 'note', in: '등교', out: '하교', days: [1, 2, 3, 4, 5], start: '09:00', end: '17:00', ls: '12:00', le: '13:00', btns: ['in', 'out', 'study', 'meal', 'etc'], eg: '예: 도서관 공부 2시간, 점심 7천 원' },
-  house: { title: '집안 살림을 해요', sub: '살림·육아 · 청소, 요리, 돌봄을 돈으로 바꿔 보여 줘요', icon: 'home', place: '', pIcon: 'home', days: [0, 1, 2, 3, 4, 5, 6], btns: ['house', 'shop', 'meal', 'coffee', 'etc'], eg: '예: 청소 30분, 장보기 5만 원' },
-  shop: { title: '내 가게·내 일을 해요', sub: '자영업·프리랜서 · 일한 시간과 1시간에 번 돈이 보여요', icon: 'bag', place: '가게', pIcon: 'bag', in: '일 시작', out: '일 끝', days: [1, 2, 3, 4, 5, 6], start: '10:00', end: '20:00', ls: '13:00', le: '14:00', btns: ['in', 'out', 'sales', 'meal', 'etc'], eg: '예: 매출 35만 원, 재료비 8만 원' },
+  study: { title: '학교에 다녀요', sub: '중·고등학생·대학생·수험생 · 학교에 있는 시간이 공부 시간으로 쌓여요', icon: 'note', place: '학교', pIcon: 'note', in: '등교', out: '하교', days: [1, 2, 3, 4, 5], start: '09:00', end: '17:00', ls: '12:00', le: '13:00', btns: ['in', 'out', 'study', 'meal', 'etc'], eg: '예: 도서관 공부 2시간, 점심 7천 원' },
+  house: { title: '집안 살림을 해요', sub: '주부·살림·육아 · 청소, 요리, 돌봄을 돈으로 바꿔 보여 줘요', icon: 'home', place: '', pIcon: 'home', days: [0, 1, 2, 3, 4, 5, 6], btns: ['house', 'shop', 'meal', 'coffee', 'etc'], eg: '예: 청소 30분, 장보기 5만 원' },
+  shop: { title: '내 가게·내 사업을 해요', sub: '장사·음식점·개인사업자·프리랜서 · 매출, 경비, 가게에 남은 돈이 보여요', icon: 'bag', place: '가게', pIcon: 'bag', in: '일 시작', out: '일 끝', days: [1, 2, 3, 4, 5, 6], start: '10:00', end: '20:00', ls: '13:00', le: '14:00', btns: ['in', 'out', 'sales', 'cost', 'meal', 'etc'], eg: '예: 매출 35만 원, 재료비 8만 원' },
   rest: { title: '지금은 쉬고 있어요', sub: '은퇴·휴직·준비 중 · 생활비와 나들이, 하루 리듬을 지켜 줘요', icon: 'sun', place: '', pIcon: 'home', days: [1, 2, 3, 4, 5], btns: ['meal', 'coffee', 'shop', 'etc'], eg: '예: 점심 국밥 9천 원, 약국 5천 원' },
 };
 const MK = () => (MODES[S.mode] ? S.mode : 'work');
@@ -685,6 +686,14 @@ const fixedTotal = () => (S.fixed || []).reduce((a, f) => a + num(f.amount), 0);
 const fixedDaily = (d) => fixedTotal() / lastDay(d.getFullYear(), d.getMonth());
 const spentOf = (list) => list.filter((r) => num(r.amount) < 0 && !r.claim).reduce((a, r) => a - num(r.amount), 0);
 const incomeOf = (list) => list.filter((r) => num(r.amount) > 0).reduce((a, r) => a + num(r.amount), 0);
+/* 가게·사업 모드: 가게 경비(재료비·임대료·인건비·수수료…)는 내 생활비와 따로 센다 */
+const bizOf = (list) => list.filter((r) => r.kind === '경비' && num(r.amount) < 0).reduce((a, r) => a - num(r.amount), 0);
+const taxCut = (n) => (num(S.taxPct) > 0 && n > 0 ? Math.round((n * Math.min(50, num(S.taxPct))) / 100) : 0);
+/* 개인사업자 세금 신고 마감일 (25일·31일이 주말이면 다음 평일) */
+const TAXD = { '2026-01-26': ['부가세 신고', '부가세 확정신고 마감(일반·간이과세자)'], '2026-06-01': ['종소세 신고', '종합소득세 신고 마감'], '2026-07-27': ['부가세 신고', '부가세 확정신고 마감(일반과세자)'],
+  '2027-01-25': ['부가세 신고', '부가세 확정신고 마감(일반·간이과세자)'], '2027-05-31': ['종소세 신고', '종합소득세 신고 마감'], '2027-07-26': ['부가세 신고', '부가세 확정신고 마감(일반과세자)'] };
+const taxOn = (ds) => (MK() === 'shop' ? TAXD[ds] : null);
+function nextTax(now) { const td = ymd(now), k = Object.keys(TAXD).sort().find((d) => d >= td); if (!k) return null; const dd = Math.round((new Date(`${k}T12:00:00`) - new Date(`${td}T12:00:00`)) / 864e5); return { ds: k, dd, name: TAXD[k][1] }; }
 const nowMinOf = (d) => d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
 function today(now) {
   const date = ymd(now), list = recsOn(date), earned = earnedOn(now, nowMinOf(now)) + incomeOf(list), spent = spentOf(list) + fixedDaily(now);
@@ -728,6 +737,7 @@ const KAKAO_KEY = ''; // 앱으로 만들 때 넣을 카카오 지도 키. 지�
 const LOCAL = () => !CFG.u;
 const SRV_KINDS = ['식비', '커피', '교통', '쇼핑', '생활', '의료', '경조사', '자동차', '기타', '수입', '출근', '퇴근', '외근', '연차', '메모'];
 const ACT = ['살림', '공부', '알바'];
+const BIZK = ['경비'];
 const dbGet = () => { const d = jget('db', null); return d && typeof d === 'object' ? { settings: d.settings || {}, records: Array.isArray(d.records) ? d.records : [], lines: d.lines || {} } : { settings: {}, records: [], lines: {} }; };
 const dbSet = (d) => { try { localStorage.setItem('harupin.db', JSON.stringify(d)); return true; } catch { return false; } };
 function cleanRec(x) {
@@ -735,7 +745,7 @@ function cleanRec(x) {
     id: /^[A-Za-z0-9_-]{4,40}$/.test(String(x.id || '')) ? String(x.id) : rid(),
     date: /^\d{4}-\d{2}-\d{2}$/.test(String(x.date || '')) ? String(x.date) : ymd(new Date()),
     time: /^\d{1,2}:\d{2}$/.test(String(x.time || '')) ? ('0' + x.time).slice(-5) : hm(new Date()),
-    kind: [...SRV_KINDS, ...ACT].includes(x.kind) ? x.kind : '기타', place: String(x.place || '').slice(0, 30),
+    kind: [...SRV_KINDS, ...ACT, ...BIZK].includes(x.kind) ? x.kind : '기타', place: String(x.place || '').slice(0, 30),
     amount: Math.round(num(x.amount)), memo: String(x.memo || '').slice(0, 60), claim: x.claim === true,
     via: String(x.via || '앱').slice(0, 10), lat: x.lat == null || x.lat === '' ? null : Number(x.lat), lng: x.lng == null || x.lng === '' ? null : Number(x.lng),
   };
@@ -1191,10 +1201,11 @@ function hero(now) {
       hint: `집안일 1시간을 ${won(hourVal())}(최저임금)으로 셌어요. ‘청소 30분’, ‘빨래’처럼 말로 적거나 집안일 버튼을 눌러요.` };
   }
   if (k === 'shop') {
-    const wm = shopMin(t.date, h), inc = incomeOf(t.list), ph = wm >= 30 ? (inc - spentOf(t.list)) / (wm / 60) : null;
-    return { t, lab: '오늘 번 돈 (매출)', big: won(inc), a: spentA, b: leftB,
+    const wm = shopMin(t.date, h), inc = incomeOf(t.list), biz = bizOf(t.list), net = inc - biz, ph = wm >= 30 ? net / (wm / 60) : null, mine = spentOf(t.list) - biz, tax = taxCut(inc);
+    const tip = [ph != null && inc ? `1시간에 ${won(ph)}꼴로 남겼어요 (매출 − 경비)` : '', mine > 0 ? `밥·커피 같은 내 돈 ${won(mine)}은 따로 셌어요` : '', tax ? `세금 몫 ${won(tax)}은 떼어 둬요` : ''].filter(Boolean);
+    return { t, lab: '오늘 매출', big: won(inc), a: ['가게 경비', won(biz), 'neg'], b: ['가게에 남은 돈', sgn(net), net < 0 ? 'neg' : 'pos'],
       live: [t.cin ? (t.cout ? `${minText(wm)} 일했어요` : `일한 지 ${minText(wm)}`) : isWorkday(now) ? `${mainName()}에 가면 시작해요` : '쉬는 날', !!t.cin && !t.cout],
-      hint: ph != null && inc ? `1시간에 ${won(ph)}꼴로 남겼어요 (매출 − 쓴 돈). ‘매출 35만 원’, ‘재료비 8만 원’처럼 적어요.` : '‘매출 35만 원’, ‘재료비 8만 원’처럼 말로 적으면 1시간에 번 돈이 보여요.' };
+      hint: tip.length ? tip.join(' · ') + '.' : '‘매출 35만 원’, ‘재료비 8만 원’처럼 말로 적거나 매출·경비 버튼을 눌러요. 가게 경비는 내 생활비와 따로 셀게요.' };
   }
   if (k === 'rest') {
     const b = budgetOf(now), day = spentOf(t.list);
@@ -1213,7 +1224,7 @@ function renderLive(now) {
   set('#liveText', x.live[0]); $('#live').classList.toggle('on', !!x.live[1]); set('#payHint', x.hint);
   return x.t;
 }
-const recLabel = (r) => (isPlan(r) ? '일정' : isVisit(r) ? '들른 곳' : KN(r.kind));
+const recLabel = (r) => (isPlan(r) ? '일정' : isVisit(r) ? '들른 곳' : r.kind === '수입' && MK() === 'shop' ? '매출' : KN(r.kind));
 const recIcon = (r) => (isPlan(r) ? 'cal' : isVisit(r) ? 'map' : KICON[r.kind] || 'receipt');
 const rowHTML = (r) => {
   const amt = num(r.amount), plan = isPlan(r);
@@ -1241,7 +1252,7 @@ function dayKV(date) {
   const earned = (isT ? earnedOn(now, nm) : earnedOn(d, null)) + incomeOf(list), spent = spentOf(list) + fixedDaily(d), left = earned - spent;
   const leftKV = ['손에 남은 돈', sgn(left), left < 0 ? 'neg' : 'pos'];
   if (k === 'study') return [[KN('출근'), cin ? cin.time : '-'], ['공부한 시간', minText(studyMin(date, nm))], leftKV];
-  if (k === 'shop') return [[KN('출근'), cin ? cin.time : '-'], ['일한 시간', minText(shopMin(date, nm))], leftKV];
+  if (k === 'shop') { const inc = incomeOf(list), biz = bizOf(list); return [['매출', won(inc), inc ? 'pos' : ''], ['경비', won(biz), biz ? 'neg' : ''], ['가게에 남은 돈', sgn(inc - biz), inc - biz < 0 ? 'neg' : 'pos']]; }
   if (k === 'house') { const mn = actMin(list, '살림'); return [['살림한 시간', minText(mn)], ['돈으로 치면', approx((mn * hourVal()) / 60)], ['쓴 돈', won(spentOf(list)), 'neg']]; }
   if (k === 'rest') { const b = budgetOf(now); return [['다녀온 곳', `${new Set(list.filter((r) => PLACE_KINDS.includes(r.kind)).map((r) => r.place || r.kind)).size}곳`], ['쓴 돈', won(spentOf(list)), 'neg'], ['남은 생활비', b.budget ? won(b.rem) : '-', b.budget && b.rem < 0 ? 'neg' : '']]; }
   return [['출근', cin ? cin.time : '-'], ['퇴근', cout ? cout.time : '-'], leftKV];
@@ -1250,7 +1261,11 @@ function monthNote(now) {
   const ym = ymOf(now), list = R.filter((r) => r.date.slice(0, 7) === ym && !isPlan(r)), d0 = now.getDate(), k = MK(), b = budgetOf(now);
   const eachDay = (fn) => { let n = 0; for (let i = 1; i <= d0; i++) n += fn(ymd(new Date(now.getFullYear(), now.getMonth(), i)), i === d0 ? nowMinOf(now) : null); return n; };
   if (k === 'study') { const sm = eachDay(classMin) + actMin(list, '공부'); return sm || actMin(list, '알바') ? `이번 달 공부 ${minText(sm)}${actMin(list, '알바') ? ` · 알바 ${minText(actMin(list, '알바'))}` : ''}` : ''; }
-  if (k === 'shop') { const wm = eachDay(shopMin), net = incomeOf(list) - spentOf(list) - fixedDaily(now) * d0; return wm ? `이번 달 일한 시간 ${minText(wm)}${wm >= 60 ? ` · 1시간에 ${won(net / (wm / 60))}꼴 남겼어요` : ''}` : ''; }
+  if (k === 'shop') {
+    const wm = eachDay(shopMin), wd = (() => { let n = 0; for (let i = 1; i <= d0; i++) if (shopMin(ymd(new Date(now.getFullYear(), now.getMonth(), i)), i === d0 ? nowMinOf(now) : null)) n++; return n; })();
+    const inc = incomeOf(list), net = inc - bizOf(list), tax = taxCut(inc), nt = nextTax(now);
+    return [wm ? `이번 달 ${wd}일, ${minText(wm)} 일했어요${wm >= 60 ? ` · 1시간에 ${won(net / (wm / 60))}꼴 남겼어요` : ''}.` : '', tax ? `이번 달 세금 몫 ${won(tax)} 떼어 두기.` : '', nt && nt.dd <= 45 ? `${nt.name} ${Number(nt.ds.slice(5, 7))}월 ${Number(nt.ds.slice(8))}일까지${nt.dd ? ` (${nt.dd}일 남음)` : ' (오늘)'}.` : ''].filter(Boolean).join(' ');
+  }
   if (k === 'house' || k === 'rest') {
     const hmn = actMin(list, '살림');
     return (k === 'house' && hmn ? `이번 달 살림 ${minText(hmn)} · 돈으로 치면 ${approx((hmn * hourVal()) / 60)}어치. ` : '') + (b.budget ? `남은 ${b.left}일 동안 하루 ${won(Math.max(0, b.perDay))}씩 쓸 수 있어요.` : '');
@@ -1417,9 +1432,11 @@ function diary(date) {
   if (lunch) s.push(lunch.place ? `점심은 ${lunch.place}에서 먹었어요.` : `점심값으로 ${won(-num(lunch.amount))}을 썼어요.`);
   if (cups) s.push(`커피는 ${cups}잔 마셨어요.`);
   if (k === 'rest' || k === 'house') { const pl = [...new Set(list.filter((r) => PLACE_KINDS.includes(r.kind) && r.place && r.kind !== '식비' && r.kind !== '커피').map((r) => r.place))]; if (pl.length) s.push(`${pl.slice(0, 3).join('·')}에 들렀어요.`); }
-  if (k === 'shop') { const wm = shopMin(date, nm); if (wm) s.push(`${minText(wm)} 일했어요.`); }
+  if (k === 'shop') { const wm = shopMin(date, nm), inc = incomeOf(list), biz = bizOf(list); if (wm) s.push(`${minText(wm)} 일했어요.`); if (inc || biz) s.push(`매출 ${approx(inc)}에 경비 ${approx(biz)}을 써서 가게에 ${inc - biz >= 0 ? approx(inc - biz) + '이 남았어요' : approx(biz - inc) + '이 모자랐어요'}.`); }
   if (cout) s.push(`${kTime(cout.time)}에 ${S.home.name || '집'}에 도착했어요.`);
-  if (earned > 0) s.push(earned - spent >= 0 ? `하루 동안 ${approx(earned)}을 벌고 ${approx(spent)}을 써서 손에 ${approx(earned - spent)}이 남았어요.` : `하루 동안 ${approx(earned)}을 벌고 ${approx(spent)}을 써서 ${approx(spent - earned)}을 더 썼어요.`);
+  const bizDay = k === 'shop' && (incomeOf(list) || bizOf(list)), mineDay = spentOf(list) - bizOf(list);
+  if (bizDay) { if (mineDay > 0) s.push(`밥·커피 같은 내 돈은 ${approx(mineDay)}을 썼어요.`); }
+  else if (earned > 0) s.push(earned - spent >= 0 ? `하루 동안 ${approx(earned)}을 벌고 ${approx(spent)}을 써서 손에 ${approx(earned - spent)}이 남았어요.` : `하루 동안 ${approx(earned)}을 벌고 ${approx(spent)}을 써서 ${approx(spent - earned)}을 더 썼어요.`);
   else s.push(`쓴 돈은 ${approx(spent)}이에요.`);
   if (L[date]) s.push(`${isT ? '오늘' : '그날'} 한 줄: “${L[date]}”`);
   return `${isT ? '오늘' : mdOf(date)} 거울 속 ${S.name ? S.name + '님은' : '나는'} ${s.join(' ')}`;
@@ -1529,10 +1546,10 @@ function calSum(y, m) {
   const ym = `${y}-${pad(m + 1)}`, now = new Date(), td = ymd(now), last = lastDay(y, m), cur = ymOf(now), k = MK();
   const upto = ym < cur ? last : ym === cur ? now.getDate() : 0;
   if (!upto) { let n = 0; for (let i = 1; i <= last; i++) n += plansOn(`${ym}-${pad(i)}`).length; return [['이달 일정', `${n}개`, ''], ['쓴 돈', '-', ''], ['들어온 돈', '-', '']]; }
-  let earned = 0, spent = 0, cin = 0, study = 0, house = 0, shopD = 0, outD = 0;
+  let earned = 0, spent = 0, cin = 0, study = 0, house = 0, shopD = 0, outD = 0, biz = 0, sales = 0;
   for (let i = 1; i <= upto; i++) {
     const ds = `${ym}-${pad(i)}`, list = recsOn(ds).filter((r) => !isPlan(r)), nm = ds === td ? nowMinOf(now) : null;
-    spent += spentOf(list); earned += incomeOf(list) + (ds === td ? earnedOn(now, nm) : earnedOn(new Date(y, m, i), null));
+    biz += bizOf(list); sales += incomeOf(list); spent += spentOf(list); earned += incomeOf(list) + (ds === td ? earnedOn(now, nm) : earnedOn(new Date(y, m, i), null));
     if (list.some((r) => r.kind === '출근')) cin++;
     study += studyMin(ds, nm); house += actMin(list, '살림'); if (shopMin(ds, nm)) shopD++;
     if (list.some((r) => PLACE_KINDS.includes(r.kind) && (hasPos(r) || r.place))) outD++;
@@ -1541,7 +1558,7 @@ function calSum(y, m) {
   const SP = ['쓴 돈', won(spent), 'neg'], IN = (lab) => [lab, won(earned), 'pos'];
   if (k === 'study') return [SP, IN('들어온 돈'), ['공부', `${Math.round(study / 60)}시간`, '']];
   if (k === 'house') return [SP, ['살림 가치', approx((house * hourVal()) / 60), 'pos'], ['살림', minText(house), '']];
-  if (k === 'shop') return [IN('매출'), SP, ['일한 날', `${shopD}일`, '']];
+  if (k === 'shop') return [['매출', won(sales), 'pos'], ['경비', won(biz), 'neg'], ['가게에 남은 돈', sgn(sales - biz), sales - biz < 0 ? 'neg' : 'pos']];
   if (k === 'rest') return [SP, IN('들어온 돈'), ['나들이', `${outD}일`, '']];
   return [IN('번 돈'), SP, ['출근', `${cin}일`, '']];
 }
@@ -1568,8 +1585,8 @@ async function renderCal() {
   for (const d of days) {
     const wd = (first + d.i - 1) % 7, hol = holName(d.ds), lv = d.o && max ? Math.min(3, Math.ceil((d.o / max) * 3)) : 0;
     const cls = [wd === 0 ? 'sun' : wd === 6 ? 'sat' : '', HOL[d.ds] || hol ? 'hol' : '', d.ds === td ? 'today' : '', d.ds === CAL.sel ? 'sel' : '', lv ? 'heat' + lv : ''].filter(Boolean).join(' ');
-    const tag = d.plans.length ? `<span class="p">${esc(d.plans[0].memo || '일정')}${d.plans.length > 1 ? ` +${d.plans.length - 1}` : ''}</span>` : hol ? `<span class="h">${esc(hol)}</span>` : d.i === payday ? '<span class="h pd">월급날</span>' : '';
-    const label = `${m + 1}월 ${d.i}일 ${WD[wd]}요일${hol ? ', ' + hol : ''}${d.o ? `, 쓴 돈 ${won(d.o)}` : ''}${d.inc ? `, 들어온 돈 ${won(d.inc)}` : ''}${d.plans.length ? `, 일정 ${d.plans.length}개` : ''}`;
+    const tx = taxOn(d.ds), tag = d.plans.length ? `<span class="p">${esc(d.plans[0].memo || '일정')}${d.plans.length > 1 ? ` +${d.plans.length - 1}` : ''}</span>` : hol ? `<span class="h">${esc(hol)}</span>` : tx ? `<span class="h pd">${esc(tx[0])}</span>` : d.i === payday ? '<span class="h pd">월급날</span>' : '';
+    const label = `${m + 1}월 ${d.i}일 ${WD[wd]}요일${hol ? ', ' + hol : ''}${tx ? ', ' + tx[1] : ''}${d.o ? `, 쓴 돈 ${won(d.o)}` : ''}${d.inc ? `, 들어온 돈 ${won(d.inc)}` : ''}${d.plans.length ? `, 일정 ${d.plans.length}개` : ''}`;
     h += `<button type="button" class="cday ${cls}" data-d="${d.ds}" aria-label="${esc(label)}"${d.ds === CAL.sel ? ' aria-current="date"' : ''}><span class="n">${d.i}${d.cin && hasMain() ? '<i class="dot"></i>' : ''}</span>${d.o ? `<span class="o">-${calMoney(d.o)}</span>` : ''}${d.inc ? `<span class="i">+${calMoney(d.inc)}</span>` : ''}${tag}</button>`;
   }
   $('#cGrid').innerHTML = h;
@@ -1663,7 +1680,7 @@ function ask(title, text, yes, fn) {
   });
 }
 const kindsFor = (cur) => {
-  const k = MK(), list = (LOCAL() ? [...KINDS, ...ACT] : [...KINDS]).filter((x) => !((k !== 'work' && (x === '외근' || x === '연차')) || (!hasMain() && (x === '출근' || x === '퇴근'))));
+  const k = MK(), list = (LOCAL() ? [...KINDS, ...ACT, ...(k === 'shop' ? BIZK : [])] : [...KINDS]).filter((x) => !((k !== 'work' && (x === '외근' || x === '연차')) || (!hasMain() && (x === '출근' || x === '퇴근'))));
   if (cur && !list.includes(cur)) list.push(cur);
   return list;
 };
@@ -1717,18 +1734,21 @@ function searchPlaces(q, center) {
   });
 }
 function quickSheet(kind) {
-  const presets = kind === '커피' ? [2000, 3500, 4500, 5500] : kind === '식비' ? [8000, 9000, 10000, 12000] : kind === '수입' ? [50000, 100000, 300000, 500000] : kind === '쇼핑' ? [10000, 30000, 50000, 100000] : [5000, 10000, 20000, 50000];
-  const title = { 커피: '커피', 식비: '밥', 기타: '기타', 쇼핑: '장보기', 수입: MK() === 'shop' ? '매출' : '들어온 돈' }[kind] || kind;
+  const presets = kind === '커피' ? [2000, 3500, 4500, 5500] : kind === '식비' ? [8000, 9000, 10000, 12000] : kind === '수입' ? [50000, 100000, 300000, 500000] : kind === '쇼핑' ? [10000, 30000, 50000, 100000] : kind === '경비' ? [10000, 50000, 100000, 300000] : [5000, 10000, 20000, 50000];
+  const title = { 커피: '커피', 식비: '밥', 기타: '기타', 쇼핑: '장보기', 경비: '가게 경비', 수입: MK() === 'shop' ? '매출' : '들어온 돈' }[kind] || kind;
+  const memos = kind === '경비' ? ['재료비', '임대료', '인건비', '수수료', '소모품', '공과금'] : null;
   const recent = [...new Set([...R].reverse().filter((r) => r.kind === kind && r.place).map((r) => r.place))].slice(0, 4);
   const kinds = kind === '기타' ? ['기타', '쇼핑', '생활', '교통', '자동차', '의료', '경조사', '수입'] : null;
-  openSheet(`<h2 id="sheetTitle" tabindex="-1">${title} 기록</h2><p>${kind === '수입' ? '들어온 돈을 적어요. 여러 번 나눠 적어도 다 더해져요.' : fresh(GPS, 10) ? '지금 있는 곳이 지도에 핀으로 꽂혀요.' : '가게 이름을 적으면 지도에서 찾아 꽂아 둘게요.'}${kind === '기타' ? ' 돈을 안 썼으면 장소만 적어도 ‘들른 곳’으로 남아요.' : ''}</p>
+  openSheet(`<h2 id="sheetTitle" tabindex="-1">${title} 기록</h2><p>${kind === '경비' ? '가게에 들어간 돈이에요. 내 생활비와 따로 세고, 매출에서 빼서 가게에 남은 돈을 보여 줘요.' : kind === '수입' ? '들어온 돈을 적어요. 여러 번 나눠 적어도 다 더해져요.' : fresh(GPS, 10) ? '지금 있는 곳이 지도에 핀으로 꽂혀요.' : '가게 이름을 적으면 지도에서 찾아 꽂아 둘게요.'}${kind === '기타' ? ' 돈을 안 썼으면 장소만 적어도 ‘들른 곳’으로 남아요.' : ''}</p>
     ${kinds ? `<div class="chips" id="qKind">${kinds.map((k, i) => `<button type="button" class="chip" aria-pressed="${i === 0}" data-k="${k}">${k}</button>`).join('')}</div>` : ''}
+    ${memos ? `<div class="chips" id="qMemo">${memos.map((w, i) => `<button type="button" class="chip" aria-pressed="${i === 0}" data-w="${w}">${w}</button>`).join('')}</div>` : ''}
     <div class="chips" id="qAmt">${presets.map((v) => `<button type="button" class="chip" aria-pressed="false" data-v="${v}">${won(v)}</button>`).join('')}</div>
-    <div class="item"><input id="qMoney" inputmode="numeric" placeholder="직접 입력 (원)" aria-label="금액 (원)"><input id="qPlace" maxlength="30" placeholder="가게 이름" aria-label="가게 이름">
+    <div class="item"><input id="qMoney" inputmode="numeric" placeholder="직접 입력 (원)" aria-label="금액 (원)"><input id="qPlace" maxlength="30" placeholder="${kind === '경비' ? '어디서 (비워도 돼요)' : '가게 이름'}" aria-label="가게 이름">
     ${recent.length ? `<div class="full chips" id="qPl">${recent.map((p) => `<button type="button" class="chip" data-p="${esc(p)}">${esc(p)}</button>`).join('')}</div>` : ''}
     <label class="toggle full"${MK() === 'work' ? '' : ' hidden'}><input type="checkbox" id="qClaim">회사에 청구할 돈이에요</label></div>
     <div class="acts2"><button class="wide soft" id="qCancel">취소</button><button class="wide" id="qSave">저장</button></div>`, (el) => {
-    let k = kind;
+    let k = kind, mw = memos ? memos[0] : '';
+    el.querySelector('#qMemo')?.addEventListener('click', (e) => { const b = e.target.closest('[data-w]'); if (!b) return; mw = b.dataset.w; el.querySelectorAll('#qMemo .chip').forEach((c) => c.setAttribute('aria-pressed', String(c === b))); });
     el.querySelector('#qKind')?.addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b) return; k = b.dataset.k; el.querySelectorAll('#qKind .chip').forEach((c) => c.setAttribute('aria-pressed', String(c === b))); });
     el.querySelector('#qAmt').onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; el.querySelectorAll('#qAmt .chip').forEach((c) => c.setAttribute('aria-pressed', String(c === b))); el.querySelector('#qMoney').value = Number(b.dataset.v).toLocaleString('ko-KR'); };
     el.querySelector('#qPl')?.addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) el.querySelector('#qPlace').value = b.dataset.p; });
@@ -1736,10 +1756,10 @@ function quickSheet(kind) {
     el.querySelector('#qSave').onclick = async () => {
       const v = Math.abs(num(el.querySelector('#qMoney').value)), pl = el.querySelector('#qPlace').value.trim();
       if (!v && !(k === '기타' && pl)) { el.querySelector('#qMoney').focus(); return; }
-      const item = { kind: k, place: pl, amount: k === '수입' ? v : v ? -v : 0, ...(v ? {} : { via: '들름' }), claim: MK() === 'work' && el.querySelector('#qClaim').checked, date: ymd(new Date()), time: hm(new Date()), memo: k === '수입' && MK() === 'shop' ? '매출' : '' };
+      const item = { kind: k, place: pl, amount: k === '수입' ? v : v ? -v : 0, ...(v ? {} : { via: '들름' }), claim: MK() === 'work' && el.querySelector('#qClaim').checked, date: ymd(new Date()), time: hm(new Date()), memo: k === '경비' ? mw : k === '수입' && MK() === 'shop' ? '매출' : '' };
       closeSheet();
       await addRecs([item], '버튼');
-      toast(v ? `${k === kind ? title : k} ${won(v)} 기록했어요` : `${pl}에 들른 걸 남겼어요`);
+      toast(v ? `${k === kind ? (k === '경비' ? mw || '경비' : title) : k} ${won(v)} 기록했어요` : `${pl}에 들른 걸 남겼어요`);
     };
   });
 }
@@ -1846,7 +1866,8 @@ const KW = [
   ['수입', /월급|입금|용돈|환불|받았|수입|돌려받|알바비|매출|팔았|판매/],
   ['식비', /아침|점심|저녁|밥|식사|국밥|김밥|치킨|피자|라면|식당|회식|술|분식|짜장|짬뽕|햄버거|고기|찌개|국수|돈가스|맥주|떡볶이/],
 ];
-const guessKind = (s, hh) => { for (const [k, re] of KW) if (re.test(s)) return k; return hh != null && ((hh >= 11 && hh < 14) || (hh >= 17 && hh < 21)) ? '식비' : '기타'; };
+const BIZW = /재료|식자재|원자재|임대료|가게\s*(?:월세|세|관리비)|인건비|직원\s*(?:월급|급여|알바비)|급여\s*지급|수수료|포장재|포장\s*용기|일회용|소모품|비품|도매|매입|사입|물건\s*(?:떼|값|해)|납품|가스\s*(?:비|요금)|전기\s*(?:세|요금)|광고비|배달\s*대행|경비/;
+const guessKind = (s, hh) => { if (MK() === 'shop' && LOCAL() && BIZW.test(s) && !/매출|팔았|판매|입금|받았/.test(s)) return '경비'; for (const [k, re] of KW) if (re.test(s)) return k; return hh != null && ((hh >= 11 && hh < 14) || (hh >= 17 && hh < 21)) ? '식비' : '기타'; };
 function amountsIn(s) {
   const out = [], re = /(\d+(?:\.\d+)?)\s*만\s*(?:(\d+)\s*천)?\s*원?|(\d+)\s*천\s*(?:(\d+)\s*백)?\s*원?|(\d{1,3}(?:,\d{3})+|\d+)\s*원/g;
   let m;
@@ -1885,7 +1906,7 @@ function parseCard(s, now) {
   merchant = merchant.slice(0, 30);
   const cancel = /취소/.test(s);
   const kind = cancel ? '수입' : guessKind(merchant, Number(time.slice(0, 2)));
-  return [{ kind, place: merchant, amount: cancel ? am.v : -am.v, date, time, memo: cancel ? '카드 결제 취소' : '카드', claim: /법인/.test(s) }];
+  return [{ kind, place: merchant, amount: cancel ? am.v : -am.v, date, time, memo: cancel ? '카드 결제 취소' : '카드', claim: MK() === 'work' && /법인/.test(s) }];
 }
 const ACTW = [
   ['살림', /청소|빨래|설거지|요리|반찬|밥\s*(?:했|하기|짓)|다림질|분리수거|정리|장\s*(?:보기|봤|보러)|육아|아이\s*(?:돌|보|목욕|재우|등원|하원)|등원|하원|돌봄|이유식|간병|목욕|집안일|살림/],
@@ -1967,7 +1988,7 @@ function parseMoney(s, now) {
     const at = /([^\s,]+?)에서/.exec(seg);
     let memo = seg.replace(/\d[\d,.]*\s*(만|천|백)?\s*(\d+\s*천)?\s*원?/g, ' ').replace(/어제|그제|그저께|오늘|\d{1,2}:\d{2}|(오전|오후)?\s*\d{1,2}\s*시(?!간)(\s*\d{1,2}\s*분|\s*반)?|회사\s*청구|경비|법인카드|먹었어|샀어|냈어|썼어|에서|[,.]/g, ' ').replace(/\s+/g, ' ').trim();
     memo = memo.replace(/(^|\s)(그리고|하고|랑|이랑|또)(?=\s|$)/g, ' ').replace(at ? at[1] : '\u0000', ' ').replace(/\s+/g, ' ').trim();
-    items.push({ kind, place: at ? at[1].slice(0, 30) : '', amount: kind === '수입' ? a.v : -a.v, date: when.date, time: when.time, memo: memo.slice(0, 60), claim: /회사\s*(청구|돈)|경비|법인/.test(seg) });
+    items.push({ kind, place: at ? at[1].slice(0, 30) : '', amount: kind === '수입' ? a.v : -a.v, date: when.date, time: when.time, memo: memo.slice(0, 60), claim: MK() === 'work' && /회사\s*(청구|돈)|경비|법인/.test(seg) });
   });
   return items;
 }
@@ -1993,7 +2014,7 @@ function fillSettings() {
   $('#pModeWrap').hidden = !LOCAL();
   $('#sMode').innerHTML = Object.entries(MODES).map(([k, md]) => `<label><input type="radio" name="mode" value="${k}"${MK() === k ? ' checked' : ''}>${md.title}</label>`).join('');
   $('#sLook').innerHTML = [['short', '짧은 머리'], ['long', '긴 머리']].map(([v, t]) => `<label><input type="radio" name="look" value="${v}"${(S.look === 'long' ? 'long' : 'short') === v ? ' checked' : ''}>${t}</label>`).join('');
-  $('#sWage').value = money(S.wage); $('#sBudget').value = money(S.budget); $('#sMonthIn').value = money(S.monthIn);
+  $('#sWage').value = money(S.wage); $('#sBudget').value = money(S.budget); $('#sMonthIn').value = money(S.monthIn); $('#sTax').value = num(S.taxPct) || '';
   $('#sHourVal').value = num(S.hourVal) ? money(S.hourVal) : ''; $('#sHourVal').placeholder = `${money(MINWAGE(new Date()))} (최저임금)`;
   setModeUI(MK());
   $('#pInvite').hidden = !mapKey(); $('#bkRow').hidden = !LOCAL(); $('#bReconnect').hidden = LOCAL(); $('#bInstHelp').hidden = !canGuideInstall();
@@ -2065,7 +2086,7 @@ $('#setForm').addEventListener('submit', async (e) => {
     netPay: num($('#sPay').value), payday: Math.min(31, Math.max(1, num($('#sPayday').value) || 25)), fare: num($('#sFare').value), foodGoal: num($('#sFood').value), age: Math.min(120, num($('#sAge').value)) || null,
     fixed: [...$('#sFixed').querySelectorAll('.fx')].map((r) => { const f = r.querySelectorAll('input'); return { name: f[0].value.trim(), amount: num(f[1].value), day: Math.min(31, num(f[2].value)) || null }; }).filter((f) => f.name && f.amount),
     holidays: [...new Set($('#sHol').value.split(/[\s,]+/).filter((s) => /^\d{4}-\d{2}-\d{2}$/.test(s)))].sort(),
-    pubHol: $('#sPub').checked, wage: num($('#sWage').value), hourVal: num($('#sHourVal').value), budget: num($('#sBudget').value), monthIn: num($('#sMonthIn').value), look: $('#sLook input:checked')?.value === 'long' ? 'long' : 'short',
+    pubHol: $('#sPub').checked, wage: num($('#sWage').value), hourVal: num($('#sHourVal').value), budget: num($('#sBudget').value), monthIn: num($('#sMonthIn').value), taxPct: Math.min(50, num($('#sTax').value)) || 0, look: $('#sLook input:checked')?.value === 'long' ? 'long' : 'short',
     ...(LOCAL() && MODES[$('#sMode input:checked')?.value] ? { mode: $('#sMode input:checked').value } : {}) };
   S = { ...S, ...next }; setDirty = false; saveCache(); render(); drawMap(); gpsLabel();
   await send('settings', { settings: next }).catch(() => {});
@@ -2103,6 +2124,7 @@ const BTN = {
   house: () => ['집안일', 'home', () => actSheet('살림')],
   shop: () => ['장보기', 'bag', () => quickSheet('쇼핑')],
   sales: () => ['매출', 'coins', () => quickSheet('수입')],
+  cost: () => ['경비', 'receipt', () => quickSheet('경비')],
 };
 function renderBtns(t) {
   const el = $('#qBtns');
