@@ -221,6 +221,15 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .mapmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--sub);font-weight:600;font-size:15px}
 .mapbtns{position:absolute;right:10px;bottom:10px;z-index:5;display:flex;flex-direction:column;gap:8px}
 .mapbtns button{width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:#15213B;box-shadow:0 4px 12px rgba(15,27,51,.22);display:grid;place-items:center;font-size:22px}
+.footpill{position:absolute;left:10px;top:10px;z-index:5;display:flex;align-items:center;gap:6px;height:42px;padding:0 15px 0 11px;border-radius:21px;border:0;background:#fff;color:#15213B;font:inherit;font-weight:800;font-size:14.5px;box-shadow:0 4px 12px rgba(15,27,51,.22)}
+.footpill .ic{width:20px;height:20px;color:#E09A00}.footpill.off{color:#5F6C86;font-weight:700}.footpill.off .ic{color:#9AA3B5}
+.footpill.pop{animation:ftpop .7s ease-out}@keyframes ftpop{30%{transform:scale(1.12);background:#FFE9A8}}
+.mapwrap:has(#rpBar:not([hidden])) .footpill,.mapwrap:has(#picking:not([hidden])) .footpill{display:none}
+.ftnew{display:flex;align-items:center;gap:4px;padding:6px 11px;border-radius:15px;background:#FFC83D;color:#15213B;font-weight:800;font-size:13.5px;white-space:nowrap;box-shadow:0 6px 14px rgba(15,27,51,.25);border:2px solid #fff;pointer-events:none;animation:ftup 2.8s ease-out forwards}
+.ftnew .ic{width:16px;height:16px}@keyframes ftup{0%{transform:scale(.5);opacity:0}14%{transform:scale(1.1);opacity:1}24%{transform:scale(1)}72%{opacity:1;transform:translateY(-6px)}100%{opacity:0;transform:translateY(-30px)}}
+.ftgoal{margin:10px 0 0;font-size:14.5px;font-weight:700;line-height:1.5}.ftgoal b{color:light-dark(#9A6600,#FFC83D)}
+.fth{margin:14px 0 4px;font-size:15px}.ftlist{list-style:none;margin:0;padding:0}.ftlist li{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.ftlist li span{flex:none;width:68px;color:var(--sub);font-weight:600;font-size:13.5px}.ftlist li:last-child{border-bottom:0}.ftlist .hx{display:inline-block;width:12px;height:12px;margin-right:6px;background:#FFC83D;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 .spot{display:flex;flex-direction:column;align-items:center;transform:translateY(2px);pointer-events:none}
 .spot .tag{display:flex;align-items:center;gap:6px;padding:5px 11px 5px 7px;border-radius:14px;color:#fff;font-weight:800;font-size:13px;line-height:1.2;box-shadow:0 4px 10px rgba(15,27,51,.25);border:2px solid #fff;white-space:nowrap}
 .spot .tag small{display:block;font-weight:600;font-size:11px;opacity:.92}
@@ -292,6 +301,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
     <div class="rpbar" id="rpBar" role="status" hidden><b id="rpTitle">오늘 하루 다시 보기</b><span id="rpCap"></span>
       <div class="rpnum"><span><span id="rpEL">번 돈</span> <b class="num" id="rpE">0원</b></span><span>쓴 돈 <b class="num" id="rpS">0원</b></span></div>
       <div class="rpprog"><i id="rpProg"></i></div><button id="rpStop" aria-label="다시 보기 끝내기"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <button type="button" class="footpill" id="footPill" hidden aria-label="내 발자국 지도 열기"><svg class="ic"><use href="#i-spark"/></svg><span id="footTxt"></span></button>
     <div class="mapbtns"><button id="bLocate" aria-label="지금 내 위치로"><svg class="ic"><use href="#i-map"/></svg></button><button id="bFit" aria-label="집과 다녀간 곳이 다 보이게"><svg class="ic"><use href="#i-tabmap"/></svg></button></div>
   </div>
 
@@ -868,6 +878,7 @@ function overlay(p, html, z, clickable, onClick, yAnchor = 1) {
 }
 function drawMap() {
   renderMirror(new Date());
+  footTick();
   if (!map) return;
   OV.forEach((o) => o.setMap(null)); OV = [];
   const now = new Date(), t = today(now);
@@ -904,12 +915,180 @@ function fitMap() {
   if (!map) return;
   const pts = [S.home, hasMain() ? S.work : null, fresh(GPS, 15) ? GPS : null, ...today(new Date()).list.filter(hasPos)].filter(hasPos);
   if (!pts.length) return;
-  if (pts.length === 1) { map.setLevel(4); map.setCenter(LL(pts[0])); return; }
+  if (pts.length === 1 || pts.every((q) => dist(q, pts[0]) < 150)) { map.setLevel(4); map.setCenter(LL(pts[0])); return; }
   const b = new kakao.maps.LatLngBounds(); pts.forEach((p) => b.extend(LL(p)));
   map.setBounds(b, 100, 100, 170, 100);
 }
 function showMap() { if (map) { map.relayout(); drawMap(); } }
 function focusMe() { if (!map) return; if (fresh(GPS, 15)) { map.setLevel(4); map.setCenter(LL(GPS)); } else fitMap(); }
+
+
+/* ---------- 발자국 지도: 가 본 곳이 육각형 칸(약 200m)으로 밝아진다. 이 휴대폰에만 저장 ---------- */
+const FT = { R: 120, HOOD: 1000, KY: 110574, KX: 111320 * Math.cos((37.5 * Math.PI) / 180), MS: [10, 25, 50, 75, 100] };
+const FOOT_FRESH = new Set();
+let FP = [], FPM = new Map(), FPkey = '', FDONE = false, FMSG = '', FMT = null, FPEND = [];
+const ftGet = () => { const f = jget('foot', null); return f && typeof f === 'object' && f.c && typeof f.c === 'object' ? f : { v: 1, c: {} }; };
+const ftSet = (f) => jset('foot', f);
+const ftPos = (p) => hasPos(p) && p.lat !== '' && p.lng !== '' && Number.isFinite(+p.lat) && Number.isFinite(+p.lng) && Math.abs(+p.lat) > 1;
+function hexOf(p) {
+  const x = +p.lng * FT.KX, y = +p.lat * FT.KY, q = ((Math.sqrt(3) / 3) * x - y / 3) / FT.R, r = ((2 / 3) * y) / FT.R, s = -q - r;
+  let rq = Math.round(q), rr = Math.round(r); const rs = Math.round(s), dq = Math.abs(rq - q), dr = Math.abs(rr - r), ds = Math.abs(rs - s);
+  if (dq > dr && dq > ds) rq = -rr - rs; else if (dr > ds) rr = -rq - rs;
+  return `${rq},${rr}`;
+}
+function hexCenter(id) { const [q, r] = id.split(',').map(Number), x = FT.R * Math.sqrt(3) * (q + r / 2), y = FT.R * 1.5 * r; return { x, y, lat: y / FT.KY, lng: x / FT.KX }; }
+function hexPath(id) { const c = hexCenter(id); return [0, 1, 2, 3, 4, 5].map((i) => { const a = (Math.PI / 180) * (60 * i - 30); return new kakao.maps.LatLng((c.y + FT.R * Math.sin(a)) / FT.KY, (c.x + FT.R * Math.cos(a)) / FT.KX); }); }
+function hoodCells() {
+  if (!ftPos(S.home)) return [];
+  const key = `${(+S.home.lat).toFixed(5)},${(+S.home.lng).toFixed(5)}`;
+  if (hoodCells.k === key) return hoodCells.v;
+  const [q0, r0] = hexOf(S.home).split(',').map(Number), hx = +S.home.lng * FT.KX, hy = +S.home.lat * FT.KY, n = Math.ceil(FT.HOOD / (Math.sqrt(3) * FT.R)) + 2, out = [];
+  for (let dq = -n; dq <= n; dq++) for (let dr = -n; dr <= n; dr++) { const id = `${q0 + dq},${r0 + dr}`, c = hexCenter(id); if (Math.hypot(c.x - hx, c.y - hy) <= FT.HOOD) out.push(id); }
+  hoodCells.k = key; hoodCells.v = out; return out;
+}
+function footStats(now = new Date()) {
+  const f = ftGet(), ids = Object.keys(f.c), mo = ymOf(now), td = ymd(now), hood = hoodCells(), lit = hood.filter((id) => f.c[id]).length;
+  return { f, ids, total: ids.length, month: ids.filter((id) => f.c[id][0].slice(0, 7) === mo).length, today: ids.filter((id) => f.c[id][0] === td).length,
+    hood: hood.length, hoodLit: lit, pct: hood.length ? Math.floor((lit * 100) / hood.length) : null };
+}
+const footNewOn = (date) => { const f = ftGet(); return f.off ? 0 : Object.values(f.c).filter((v) => v[0] === date).length; };
+const footRecs = () => [...(LOCAL() ? dbGet().records : []), ...R].filter((r) => ftPos(r) && !isPlan(r));
+function footSync() {
+  const f = ftGet(); if (f.off) return [];
+  const td = ymd(new Date()), cut = f.cut || '', found = []; let ch = false;
+  for (const r of footRecs()) {
+    if (r.date > td || r.date < cut) continue;
+    const id = hexOf(r), cur = f.c[id], nm = String(r.place || '').slice(0, 20);
+    if (!cur) { f.c[id] = [r.date, nm]; ch = true; if (FDONE && (FOOT_FRESH.has(r.id) || r.date === td)) found.push(id); }
+    else { if (r.date < cur[0]) { cur[0] = r.date; ch = true; } if (!cur[1] && nm) { cur[1] = nm; ch = true; } }
+  }
+  if (ch) ftSet(f);
+  return found;
+}
+function footInit() {
+  if (FDONE) return;
+  const had = !!jget('foot', null);
+  footSync(); FDONE = true;
+  const f = ftGet(), st = footStats(); f.ms = Math.max(f.ms || 0, ...FT.MS.filter((m) => st.pct != null && st.pct >= m), 0); ftSet(f);
+  if (!had && st.total) footToast(`발자국 지도가 생겼어요! 지금까지 다닌 곳 ${st.total}칸이 밝아졌어요`, 4500);
+}
+function footTick() {
+  footInit();
+  const found = footSync();
+  if (found.length) footCelebrate(found); else footDraw();
+}
+function footHere() {
+  if (!booted || !GPS || GPS.acc > 120 || $('#app').hidden) return;
+  footInit();
+  const f = ftGet(); if (f.off) return;
+  const id = hexOf(GPS); if (f.c[id]) return;
+  f.c[id] = [ymd(new Date()), '']; ftSet(f); footName(id); footCelebrate([id]);
+}
+function footName(id) {
+  try {
+    if (!window.kakao?.maps?.services?.Geocoder) return;
+    const c = hexCenter(id);
+    new kakao.maps.services.Geocoder().coord2RegionCode(c.lng, c.lat, (res, st) => {
+      if (st !== kakao.maps.services.Status.OK || !res || !res.length) return;
+      const h = res.find((x) => x.region_type === 'H') || res[0], f = ftGet();
+      if (f.c[id] && !f.c[id][1] && h.region_3depth_name) { f.c[id][1] = String(h.region_3depth_name).slice(0, 20); ftSet(f); }
+    });
+  } catch {}
+}
+function footCelebrate(ids) {
+  const st = footStats(), f = st.f, hood = new Set(hoodCells()), inHood = ids.some((id) => hood.has(id));
+  let msg = st.total === ids.length ? '첫 땅을 밝혔어요! 처음 가 보는 곳에서 하루핀을 열 때마다 땅이 밝아져요'
+    : `새 땅을 밝혔어요! 이번 달 ${st.month}칸째${inHood && st.pct != null ? ` · 우리 동네 ${st.pct}%` : ''}`;
+  const ms = FT.MS.filter((m) => st.pct != null && st.pct >= m).pop() || 0;
+  if (ms > (f.ms || 0)) { f.ms = ms; ftSet(f); msg = ms === 100 ? '우리 동네를 모두 밝혔어요! 대단해요' : `우리 동네 ${ms}%를 밝혔어요! 집에서 1km 안 ${st.hood}칸 중 ${st.hoodLit}칸이에요`; }
+  footToast(msg); footDraw(true);
+  $('#footPill')?.classList.remove('pop'); void $('#footPill')?.offsetWidth; $('#footPill')?.classList.add('pop');
+  if (!map || view !== 'map') { FPEND = ids.slice(0, 3); return; }
+  footSpark(ids);
+}
+function footSpark(ids) {
+  for (const id of ids.slice(0, 3)) {
+    const pg = FPM.get(id); if (pg) { pg.setOptions({ fillOpacity: 0.75 }); setTimeout(() => pg.setOptions({ fillOpacity: 0.42 }), 1000); }
+    const el = document.createElement('div'); el.className = 'ftnew'; el.innerHTML = '<svg class="ic"><use href="#i-spark"/></svg>새 땅!';
+    const o = new kakao.maps.CustomOverlay({ position: LL(hexCenter(id)), content: el, xAnchor: 0.5, yAnchor: 0.5, zIndex: 4 });
+    o.setMap(map); setTimeout(() => o.setMap(null), 2900);
+  }
+}
+/* 발자국 소식은 다른 안내(출근 기록 등)가 다 보인 뒤에 한 번 보여 준다. 여러 개가 쌓이면 마지막 것만 */
+function footToast(msg, wait = 0) {
+  FMSG = msg; clearTimeout(FMT);
+  const pump = (n) => {
+    if (!FMSG) return;
+    if ((!$('#toast').hidden || !$('#sheetWrap').hidden || $('#app').hidden) && n < 12) { FMT = setTimeout(() => pump(n + 1), 1500); return; }
+    const m = FMSG; FMSG = ''; toast(m, '보기', footSheet);
+  };
+  FMT = setTimeout(() => pump(0), wait || 300);
+}
+function footDraw(force) {
+  footPill();
+  if (!map || !window.kakao?.maps?.Polygon) return;
+  if (FPEND.length && view === 'map') { const ids2 = FPEND; FPEND = []; setTimeout(() => footSpark(ids2), 400); }
+  const f = ftGet(), td = ymd(new Date()), ids = f.off ? [] : Object.keys(f.c).sort((a, b) => (f.c[a][0] > f.c[b][0] ? 1 : -1)).slice(-1500), board = f.off ? [] : hoodCells().filter((id) => !f.c[id]);
+  const key = `${f.off ? 1 : 0}|${ids.length}|${board.length}|${td}|${ids.filter((i) => f.c[i][0] === td).length}|${hoodCells.k || ''}`;
+  if (!force && key === FPkey) return;
+  FPkey = key; FP.forEach((pg) => pg.setMap(null)); FP = []; FPM = new Map();
+  for (const id of board) FP.push(new kakao.maps.Polygon({ map, path: hexPath(id), strokeWeight: 1, strokeColor: '#8C96AA', strokeOpacity: 0.32, strokeStyle: 'shortdash', fillColor: '#8C96AA', fillOpacity: 0.05, zIndex: 0 }));
+  for (const id of ids) {
+    const on = f.c[id][0] === td, pg = new kakao.maps.Polygon({ map, path: hexPath(id), strokeWeight: on ? 2 : 1, strokeColor: on ? '#F0A000' : '#E3AE36', strokeOpacity: on ? 0.95 : 0.7, fillColor: '#FFC83D', fillOpacity: on ? 0.42 : 0.27, zIndex: 1 });
+    FP.push(pg); FPM.set(id, pg);
+  }
+}
+function footPill() {
+  const b = $('#footPill'); if (!b) return;
+  if (!map) { b.hidden = true; return; }
+  const st = footStats(); b.hidden = false; b.classList.toggle('off', !!st.f.off);
+  $('#footTxt').textContent = st.f.off ? '발자국 꺼짐' : st.pct != null ? `우리 동네 ${st.pct}%` : `밝힌 땅 ${st.total}칸`;
+}
+function footNear(id) {
+  const c = hexCenter(id);
+  if (ftPos(S.home) && dist(c, S.home) < 300) return `${S.home.name || '집'} 근처`;
+  if (hasMain() && ftPos(S.work) && dist(c, S.work) < 300) return `${mainName()} 근처`;
+  return '새로운 곳';
+}
+function footSheet() {
+  const st = footStats(), f = st.f;
+  if (f.off) {
+    openSheet(`<h2 id="sheetTitle" tabindex="-1">내 발자국 지도</h2><p>발자국 지도가 꺼져 있어요. 켜면 하루핀을 연 곳과 기록한 가게 자리가 약 200m 육각형 칸으로 다시 밝아져요.</p>
+      <div class="acts2"><button class="wide soft" id="ftX">닫기</button><button class="wide" id="ftOn">다시 켜기</button></div>`, (el) => {
+      el.querySelector('#ftX').onclick = closeSheet;
+      el.querySelector('#ftOn').onclick = () => { const g = ftGet(); delete g.off; ftSet(g); closeSheet(); footSync(); footDraw(true); toast('발자국 지도를 다시 켰어요'); };
+    });
+    return;
+  }
+  const ids = [...st.ids].sort((a, b) => (f.c[b][0] > f.c[a][0] ? 1 : f.c[b][0] < f.c[a][0] ? -1 : 0)), next = st.pct != null ? FT.MS.find((m) => m > st.pct) : null;
+  const need = next ? Math.ceil((next * st.hood) / 100) - st.hoodLit : 0;
+  const kv = st.pct != null ? [['우리 동네', `${st.pct}%`, 'pos'], ['밝힌 땅', `${st.total}칸`, ''], ['이번 달 새 땅', `${st.month}칸`, '']] : [['밝힌 땅', `${st.total}칸`, 'pos'], ['이번 달 새 땅', `${st.month}칸`, ''], ['오늘 새 땅', `${st.today}칸`, '']];
+  const goal = st.pct == null ? `⚙ 설정에서 집 위치를 정하면 ‘우리 동네’를 몇 % 밝혔는지 보여 줘요.`
+    : st.pct >= 100 ? `집에서 1km 안 ${st.hood}칸을 모두 밝혔어요!` : `집에서 1km 안 ${st.hood}칸 중 ${st.hoodLit}칸을 밝혔어요. <b>${next}%까지 ${need}칸</b> 남았어요.`;
+  const list = ids.slice(0, 5).map((id) => `<li><span>${esc(mdOf(f.c[id][0]))}</span><b><i class="hx"></i>${esc(f.c[id][1] || footNear(id))}</b></li>`).join('');
+  openSheet(`<h2 id="sheetTitle" tabindex="-1">내 발자국 지도</h2>
+    <p>하루핀을 연 곳과 기록한 가게 자리가 약 200m 육각형 칸으로 밝아져요. 처음 가 보는 곳에서 하루핀을 열어 보세요.</p>
+    <div class="kv" style="padding:0">${kvHTML(kv)}</div>
+    <p class="ftgoal">${goal}</p>
+    <h3 class="fth">최근에 밝힌 땅</h3>${list ? `<ul class="ftlist">${list}</ul>` : '<p>아직 밝힌 땅이 없어요. 지금 있는 곳에서 하루핀을 열면 첫 땅이 밝아져요.</p>'}
+    <div class="acts2"><button class="wide soft" id="ftOff">지도에서 끄기</button><button class="wide" id="ftSee">지도에서 보기</button></div>
+    <div class="acts2"><button class="wide soft" id="ftDel" style="color:var(--coralInk)">발자국 지우기</button></div>
+    <p class="note">밝힌 칸과 처음 간 날짜만 이 휴대폰에 남아요. 다닌 길은 저장하지 않고, 다른 사람에게 보내지 않아요.</p>`, (el) => {
+    el.querySelector('#ftSee').onclick = () => { closeSheet(); footShow(); };
+    el.querySelector('#ftOff').onclick = () => { const g = ftGet(); g.off = 1; ftSet(g); closeSheet(); footDraw(true); toast('발자국 지도를 껐어요. 왼쪽 위 단추로 다시 켤 수 있어요'); };
+    el.querySelector('#ftDel').onclick = () => ask('발자국을 지울까요?', `밝힌 땅 ${st.total}칸을 이 휴대폰에서 지워요. 오늘까지의 기록으로는 다시 칠하지 않고, 쓴 돈 같은 기록은 그대로 남아요.`, '지우기', () => {
+      const t = new Date(); t.setDate(t.getDate() + 1); ftSet({ v: 1, c: {}, cut: ymd(t), ms: 0 }); footDraw(true); toast('발자국을 지웠어요');
+    });
+  });
+}
+function footShow() {
+  if (view !== 'map') show('map');
+  if (!map) return;
+  const f = ftGet(), ids = hoodCells().length ? hoodCells() : Object.keys(f.c);
+  if (!ids.length) { focusMe(); return; }
+  const b = new kakao.maps.LatLngBounds(); ids.forEach((id) => hexPath(id).forEach((ll) => b.extend(ll)));
+  map.setBounds(b, 60, 20, 60, 20);
+}
 
 /* ---------- 내 위치와 자동 출퇴근 ---------- */
 function locate(force) {
@@ -917,7 +1096,7 @@ function locate(force) {
     if (!navigator.geolocation) { gpsText('이 기기는 위치를 쓸 수 없어요', false); return res(null); }
     navigator.geolocation.getCurrentPosition((p) => {
       GPS = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, at: Date.now() };
-      gpsLabel(); res(GPS);
+      gpsLabel(); footHere(); res(GPS);
     }, (e) => { gpsText(e.code === 1 ? '위치 허용이 필요해요' : '위치를 못 찾았어요', false); res(null); },
     { enableHighAccuracy: true, timeout: 15000, maximumAge: force ? 0 : 30000 });
   });
@@ -1438,6 +1617,7 @@ function diary(date) {
   if (bizDay) { if (mineDay > 0) s.push(`밥·커피 같은 내 돈은 ${approx(mineDay)}을 썼어요.`); }
   else if (earned > 0) s.push(earned - spent >= 0 ? `하루 동안 ${approx(earned)}을 벌고 ${approx(spent)}을 써서 손에 ${approx(earned - spent)}이 남았어요.` : `하루 동안 ${approx(earned)}을 벌고 ${approx(spent)}을 써서 ${approx(spent - earned)}을 더 썼어요.`);
   else s.push(`쓴 돈은 ${approx(spent)}이에요.`);
+  const fnew = footNewOn(date); if (fnew) s.push(`새 땅 ${fnew}칸을 밝혔어요.`);
   if (L[date]) s.push(`${isT ? '오늘' : '그날'} 한 줄: “${L[date]}”`);
   return `${isT ? '오늘' : mdOf(date)} 거울 속 ${S.name ? S.name + '님은' : '나는'} ${s.join(' ')}`;
 }
@@ -1708,7 +1888,7 @@ async function addRecs(items, via) {
     if (PLACE_KINDS.includes(it.kind)) pos = await placePos(it);
     else if (isPlan(it) && it.place && it.lat == null) pos = await planPos(it);
     const rec = { id: rid(), ...it, via: it.via || via, lat: pos.lat ?? it.lat ?? null, lng: pos.lng ?? it.lng ?? null };
-    recAdd(rec); recs.push(rec);
+    recAdd(rec); recs.push(rec); FOOT_FRESH.add(rec.id);
   }
   saveCache(); render(); drawMap();
   for (const rec of recs) await send('add', { rec }).catch(() => { recRemove(rec.id); saveCache(); render(); drawMap(); });
@@ -2024,8 +2204,8 @@ function fillSettings() {
   $('#connText').textContent = LOCAL() ? `기록은 이 휴대폰에 저장돼요${kk}` : `${LOADSTATE === 'ok' ? '수첩 연결됨' : LOADSTATE ? `수첩 연결 안 됨 (${LOADSTATE})` : '수첩 확인 중'}${kk}`;
   const where = hasMain() ? `${mainName()}·집` : '집';
   $('#setNote').textContent = LOCAL()
-    ? `기록은 이 휴대폰 안에만 저장되고, 하루핀 서버로 보내지 않아요. 위치는 ${where}에 도착한 순간과 기록한 가게 자리만 적고, 다니는 길은 저장하지 않아요. 휴대폰을 바꿀 땐 백업을 만들어 옮겨요.`
-    : `기록은 내 구글 시트(하루핀 수첩)에만 저장돼요. 위치는 ${where}에 도착한 순간과 기록한 가게 자리만 적고, 다니는 길은 저장하지 않아요. 거울 속 나와 ‘하루 다시 보기’는 이 기록만으로 그려요.`;
+    ? `기록은 이 휴대폰 안에만 저장되고, 하루핀 서버로 보내지 않아요. 위치는 ${where}에 도착한 순간과 기록한 가게 자리만 적고, 다니는 길은 저장하지 않아요. 발자국 지도는 하루핀을 연 곳을 약 200m 칸으로만 남겨요. 휴대폰을 바꿀 땐 백업을 만들어 옮겨요.`
+    : `기록은 내 구글 시트(하루핀 수첩)에만 저장돼요. 위치는 ${where}에 도착한 순간과 기록한 가게 자리만 적고, 다니는 길은 저장하지 않아요. 발자국 지도는 하루핀을 연 곳을 약 200m 칸으로 이 휴대폰에만 남겨요. 거울 속 나와 ‘하루 다시 보기’는 이 기록만으로 그려요.`;
 }
 function setModeUI(k) {
   const md = MODES[k];
@@ -2099,17 +2279,18 @@ $('#bInvite').onclick = async () => {
   try { await navigator.clipboard.writeText(`${text}\n${url}`); toast('초대 링크를 복사했어요. 카카오톡에 붙여 넣어 보내요'); } catch { toast('복사하지 못했어요'); }
 };
 $('#bBackup').onclick = () => {
-  const data = JSON.stringify({ app: 'harupin', v: 1, at: new Date().toISOString(), db: dbGet() });
+  const data = JSON.stringify({ app: 'harupin', v: 1, at: new Date().toISOString(), db: dbGet(), foot: jget('foot', null) });
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = `하루핀_백업_${ymd(new Date())}.json`; document.body.append(a); a.click(); a.remove();
   toast('백업 파일을 만들었어요. 내 파일 앱의 다운로드에 있어요');
 };
 $('#bRestore').onclick = () => $('#fRestore').click();
+$('#footPill').onclick = footSheet;
 $('#fRestore').addEventListener('change', async (e) => {
   const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
   let j = null; try { j = JSON.parse(await f.text()); } catch {}
   if (!j || j.app !== 'harupin' || !j.db || !Array.isArray(j.db.records)) { toast('하루핀 백업 파일이 아니에요'); return; }
   ask('백업을 불러올까요?', `기록 ${j.db.records.length}건이 들어 있어요. 지금 이 휴대폰의 기록은 백업 내용으로 바뀌어요.`, '불러오기', () => {
-    if (dbSet({ settings: j.db.settings || {}, records: j.db.records, lines: j.db.lines || {} })) { jset('cache', {}); location.reload(); } else toast('저장 공간이 모자라요');
+    if (dbSet({ settings: j.db.settings || {}, records: j.db.records, lines: j.db.lines || {} })) { jset('cache', {}); if (j.foot && typeof j.foot === 'object' && j.foot.c) jset('foot', j.foot); location.reload(); } else toast('저장 공간이 모자라요');
   });
 });
 
