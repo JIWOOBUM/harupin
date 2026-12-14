@@ -186,7 +186,12 @@ public class MainActivity extends Activity {
         super.onNewIntent(i);
         setIntent(i);
         Uri d = i.getData();
-        if (d != null && "harupin".equals(d.getScheme()) && (d.getEncodedFragment() != null || d.getEncodedQuery() != null)) web.loadUrl(urlFor(i));
+        if (d != null && "harupin".equals(d.getScheme()) && (d.getEncodedFragment() != null || d.getEncodedQuery() != null)) {
+            // 이미 열린 화면에 #만 바꾸면 새로 읽지 않으므로, 주소를 살짝 바꿔 처음부터 다시 연다 (수첩 연결이 바로 적용되게)
+            String u = urlFor(i);
+            int k = u.indexOf('#');
+            web.loadUrl(k > 0 ? HOME + "?t=" + System.currentTimeMillis() + u.substring(k) : u);
+        }
     }
 
     private void external(String url) {
