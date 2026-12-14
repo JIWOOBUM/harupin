@@ -1,0 +1,27 @@
+name: probe
+on:
+  push:
+    branches: [android]
+    paths: ['.github/workflows/probe.yml']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: env
+        run: |
+          java -version 2>&1; echo "ANDROID_HOME=$ANDROID_HOME"; ls $ANDROID_HOME/platforms || true; ls $ANDROID_HOME/build-tools || true; which gradle || true; gradle --version 2>/dev/null | head -5 || true
+      - name: versions
+        run: |
+          meta() { echo "== $1"; curl -s "$2" | grep -o '<version>[^<]*</version>' | sed 's/<[^>]*>//g' | tail -n 12 | tr '\n' ' '; echo; }
+          G=https://dl.google.com/android/maven2
+          meta health-connect $G/androidx/health/connect/connect-client/maven-metadata.xml
+          meta play-location $G/com/google/android/gms/play-services-location/maven-metadata.xml
+          meta agp $G/com/android/tools/build/gradle/maven-metadata.xml
+          meta activity $G/androidx/activity/activity-ktx/maven-metadata.xml
+          meta core $G/androidx/core/core-ktx/maven-metadata.xml
+          meta lifecycle $G/androidx/lifecycle/lifecycle-runtime-ktx/maven-metadata.xml
+          meta webkit $G/androidx/webkit/webkit/maven-metadata.xml
+          M=https://repo1.maven.org/maven2
+          meta kotlin-gradle $M/org/jetbrains/kotlin/kotlin-gradle-plugin/maven-metadata.xml
+          meta coroutines $M/org/jetbrains/kotlinx/kotlinx-coroutines-android/maven-metadata.xml
+          curl -s https://services.gradle.org/versions/current | head -c 300; echo
