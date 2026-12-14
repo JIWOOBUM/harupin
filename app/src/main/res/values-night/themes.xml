@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="hp_bg">#0F1629</color>
+    <style name="HP" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/hp_bg</item>
+        <item name="android:colorAccent">#F25A47</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

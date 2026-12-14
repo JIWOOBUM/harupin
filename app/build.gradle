@@ -1,0 +1,57 @@
+plugins {
+    id 'com.android.application'
+}
+
+def runNo = Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+
+android {
+    namespace 'io.github.jiwoobum.harupin'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'io.github.jiwoobum.harupin'
+        minSdk 26
+        targetSdk 36
+        versionCode runNo
+        versionName "0.1.${runNo}"
+    }
+
+    signingConfigs {
+        test {
+            // 시험판 전용 서명 열쇠 (누농님 휴대폰 시험용). 플레이 스토어 배포 때는 새 열쇠를 씁니다.
+            storeFile file('harupin-test.jks')
+            storePassword 'harupin-test-2026'
+            keyAlias 'harupin'
+            keyPassword 'harupin-test-2026'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.test
+        }
+        debug {
+            signingConfig signingConfigs.test
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-location:21.3.0'
+    implementation 'androidx.core:core:1.17.0'
+}
