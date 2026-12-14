@@ -173,7 +173,9 @@ public class MainActivity extends Activity {
     private String urlFor(Intent i) {
         Uri d = i == null ? null : i.getData();
         if (d != null && "harupin".equals(d.getScheme())) {
+            // 크롬의 하루핀에서 '앱으로 옮기기'를 누르면 harupin://open?k=..&u=..&m=.. 로 들어온다 → 웹이 읽는 #k=.. 꼴로 바꿔 연다
             String frag = d.getEncodedFragment();
+            if (frag == null || frag.isEmpty()) frag = d.getEncodedQuery();
             if (frag != null && !frag.isEmpty()) return HOME + "#" + frag;
         }
         return HOME;
@@ -184,7 +186,7 @@ public class MainActivity extends Activity {
         super.onNewIntent(i);
         setIntent(i);
         Uri d = i.getData();
-        if (d != null && "harupin".equals(d.getScheme()) && d.getEncodedFragment() != null) web.loadUrl(urlFor(i));
+        if (d != null && "harupin".equals(d.getScheme()) && (d.getEncodedFragment() != null || d.getEncodedQuery() != null)) web.loadUrl(urlFor(i));
     }
 
     private void external(String url) {
