@@ -224,6 +224,16 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .footpill{position:absolute;left:10px;top:10px;z-index:5;display:flex;align-items:center;gap:6px;height:42px;padding:0 15px 0 11px;border-radius:21px;border:0;background:#fff;color:#15213B;font:inherit;font-weight:800;font-size:14.5px;box-shadow:0 4px 12px rgba(15,27,51,.22)}
 .footpill .ic{width:20px;height:20px;color:#E09A00}.footpill.off{color:#5F6C86;font-weight:700}.footpill.off .ic{color:#9AA3B5}
 .footpill.pop{animation:ftpop .7s ease-out}@keyframes ftpop{30%{transform:scale(1.12);background:#FFE9A8}}
+.appcard{margin:10px 12px 0;padding:13px 14px;border-radius:18px;background:var(--card);border:1.5px solid #FFC83D}
+.appcard p{margin:0 0 10px;font-size:14.5px;font-weight:600;line-height:1.5}.appcard div{display:flex;gap:8px}.appcard .wide{flex:1;min-height:44px;margin:0}
+.appmove{display:flex;flex-wrap:wrap;gap:6px 10px;margin:8px 14px 0;font-size:13px;font-weight:700;color:var(--sub)}
+.appmove .mv{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.appmove .mv i{width:14px;height:5px;border-radius:3px;display:inline-block}
+.appmove .st{color:var(--ink)}.appmove .st .ic{width:15px;height:15px;color:#E09A00}.appmove .none{font-weight:600}
+.arows{padding:0 14px}.arow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.arow:last-child{border-bottom:0}
+.arow>div{flex:1;min-width:0}.arow b{display:block;font-size:14.5px}.arow small{display:block;color:var(--sub);font-size:13px;margin-top:1px}
+.arow .ad{width:10px;height:10px;border-radius:50%;background:#F25A47;flex:none}.arow .ad.ok{background:#22A06B}.arow .chip{flex:none}
+#pApp label{display:block;margin:12px 14px 6px;font-size:13.5px;font-weight:700;color:var(--sub)}
+.arow2{display:flex;gap:8px;padding:0 14px}.arow2 input{flex:1;min-width:0;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px}.arow2 .wide{flex:none;width:96px;margin:0}
 .mapwrap:has(#rpBar:not([hidden])) .footpill,.mapwrap:has(#picking:not([hidden])) .footpill{display:none}
 .ftnew{display:flex;align-items:center;gap:4px;padding:6px 11px;border-radius:15px;background:#FFC83D;color:#15213B;font-weight:800;font-size:13.5px;white-space:nowrap;box-shadow:0 6px 14px rgba(15,27,51,.25);border:2px solid #fff;pointer-events:none;animation:ftup 2.8s ease-out forwards}
 .ftnew .ic{width:16px;height:16px}@keyframes ftup{0%{transform:scale(.5);opacity:0}14%{transform:scale(1.1);opacity:1}24%{transform:scale(1)}72%{opacity:1;transform:translateY(-6px)}100%{opacity:0;transform:translateY(-30px)}}
@@ -330,10 +340,12 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .step .ic{font-size:15px;color:var(--sub)}.step.now{background:var(--mintSoft);border-color:transparent;color:var(--mint)}.step.now .ic{color:var(--mint)}
 .step.plan{background:none;border:1.5px solid var(--blue);color:var(--blue)}.step.plan .ic{color:var(--blue)}
 </style>
+  <div class="appcard" id="appCard" hidden></div>
   <div class="mstrip" id="mirror">
     <button class="mplay" id="bReplay"><svg class="ic"><use href="#i-play"/></svg><span id="replayText">하루 다시 보기</span></button>
     <div class="steps" id="mSteps" aria-label="거울 속 나의 오늘 발자국"></div>
   </div>
+  <div class="appmove" id="appMove" hidden aria-label="오늘 이동과 걸음"></div>
 
 <style>
 .money{margin:14px 12px 0;padding:16px 18px;border-radius:24px;background:var(--card);border:1px solid var(--line)}
@@ -563,8 +575,16 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
   <div class="panel" id="pInvite" hidden><h3>친구에게 하루핀 보내기</h3>
     <p class="note">카카오톡으로 초대 링크를 보내요. 링크에는 지도를 여는 열쇠만 들어가고, 내 기록과 수첩 주소·비밀번호는 들어가지 않아요. 받은 사람의 기록은 그 사람 휴대폰에만 저장돼요.</p>
     <button type="button" class="wide" id="bInvite"><svg class="ic"><use href="#i-send"/></svg>초대 링크 보내기</button></div>
+  <div class="panel" id="pApp" hidden><h3>앱 기능</h3>
+    <div class="arows" id="appRows"></div>
+    <p class="note">갤럭시는 ‘설정 → 배터리 → 백그라운드 사용 제한’에서 하루핀을 ‘절전 예외 앱’에 넣어 두면 기록이 끊기지 않아요. 걸음 수는 삼성 헬스 → 설정 → 헬스 커넥트에서 삼성 헬스의 걸음 쓰기를 허용해야 들어와요. (메뉴 이름은 휴대폰마다 조금 달라요)</p>
+    <label for="appW">몸무게 (kg) · 걸은 칼로리 어림용, 이 휴대폰에만 저장</label>
+    <div class="arow2"><input id="appW" inputmode="decimal" placeholder="예: 65"><button type="button" class="wide soft" id="appWSave">저장</button></div>
+    <div class="acts2" style="padding:0 14px;margin-top:10px"><button type="button" class="wide soft" id="appPerm">앱 권한 화면 열기</button><button type="button" class="wide soft" id="appHC">헬스 커넥트 열기</button></div>
+    <div class="acts2" style="padding:0 14px;margin-top:8px"><button type="button" class="wide soft" id="appWipe" style="color:var(--coralInk)">다닌 길 지우기</button></div>
+    <p class="note" id="appVer"></p></div>
   <div class="panel" id="pHelp"><h3>도움말</h3>
-    <div class="acts2" style="padding:0 14px;margin-top:4px"><button type="button" class="wide soft" id="bGuide">처음 하루 사용법</button><button type="button" class="wide soft" id="bInstHelp">홈 화면에 설치</button></div></div>
+    <div class="acts2" style="padding:0 14px;margin-top:4px"><button type="button" class="wide soft" id="bGuide">처음 하루 사용법</button><button type="button" class="wide soft" id="bToApp" hidden>하루핀 앱으로 옮기기</button><button type="button" class="wide soft" id="bInstHelp">홈 화면에 설치</button></div></div>
   <div class="panel" id="pOut"><h3 id="outTitle">내보내기</h3>
     <p class="note" id="outNote"></p>
     <div class="acts2" id="bkRow" style="padding:0 14px;margin:6px 0 0"><button type="button" class="wide soft" id="bBackup"><svg class="ic"><use href="#i-download"/></svg>백업 만들기</button><button type="button" class="wide soft" id="bRestore">백업 불러오기</button></div>
@@ -879,6 +899,7 @@ function overlay(p, html, z, clickable, onClick, yAnchor = 1) {
 function drawMap() {
   renderMirror(new Date());
   footTick();
+  if (IN_APP) appTick(new Date());
   if (!map) return;
   OV.forEach((o) => o.setMap(null)); OV = [];
   const now = new Date(), t = today(now);
@@ -995,10 +1016,10 @@ function footName(id) {
     });
   } catch {}
 }
-function footCelebrate(ids) {
+function footCelebrate(ids, how) {
   const st = footStats(), f = st.f, hood = new Set(hoodCells()), inHood = ids.some((id) => hood.has(id));
-  let msg = st.total === ids.length ? '첫 땅을 밝혔어요! 처음 가 보는 곳에서 하루핀을 열 때마다 땅이 밝아져요'
-    : `새 땅을 밝혔어요! 이번 달 ${st.month}칸째${inHood && st.pct != null ? ` · 우리 동네 ${st.pct}%` : ''}`;
+  let msg = st.total === ids.length && how !== 'walk' ? '첫 땅을 밝혔어요! 처음 가 보는 곳에서 하루핀을 열 때마다 땅이 밝아져요'
+    : `${how === 'walk' ? `걸어서 새 땅 ${ids.length}칸을 밝혔어요!` : '새 땅을 밝혔어요!'} 이번 달 ${st.month}칸째${inHood && st.pct != null ? ` · 우리 동네 ${st.pct}%` : ''}`;
   const ms = FT.MS.filter((m) => st.pct != null && st.pct >= m).pop() || 0;
   if (ms > (f.ms || 0)) { f.ms = ms; ftSet(f); msg = ms === 100 ? '우리 동네를 모두 밝혔어요! 대단해요' : `우리 동네 ${ms}%를 밝혔어요! 집에서 1km 안 ${st.hood}칸 중 ${st.hoodLit}칸이에요`; }
   footToast(msg); footDraw(true);
@@ -1090,6 +1111,195 @@ function footShow() {
   map.setBounds(b, 60, 20, 60, 20);
 }
 
+
+/* ---------- 하루핀 앱(안드로이드)일 때만: 닫아 둬도 발자국, 걷기·차 구분, 걸음 수 ---------- */
+const NAT = (() => { try { const n = window.HarupinNative; return n && typeof n.info === 'function' ? n : null; } catch { return null; } })();
+const IN_APP = !!NAT;
+const APK_URL = 'https://github.com/JIWOOBUM/harupin/releases/latest/download/harupin.apk';
+const MOVE = { walk: ['걷기', '#F29A0F', 'shortdot', 6], run: ['뛰기', '#EF4444', 'shortdot', 6], bike: ['자전거', '#12A37F', 'solid', 5], bus: ['버스·차', '#2F7BF6', 'solid', 5], subway: ['지하철', '#8B5CF6', 'shortdash', 5] };
+const MOVE_ORDER = ['walk', 'run', 'bike', 'bus', 'subway'];
+const NCB = {};
+let NI = {}, APL = [], APLkey = '', STEPS = {}, appSegs = [], appSegsAt = 0, appBusy = false, stepsAt = 0, ncbN = 0;
+try { STEPS = jget('steps', {}) || {}; } catch { STEPS = {}; }
+const natInfo = () => { if (NAT) { try { NI = JSON.parse(NAT.info() || '{}') || {}; } catch { NI = {}; } } return NI; };
+window.__hpNative = (type, a, j) => {
+  if (type === 'steps') { const f = NCB[a]; delete NCB[a]; if (f) f(j || {}); return; }
+  if (type === 'perm' || type === 'resume') {
+    NI = j && typeof j === 'object' ? j : natInfo();
+    appPanel(); appCardShow();
+    const need = { loc: 'loc', bg: 'bg', act: 'act', notif: 'notif' }[a];
+    if (type === 'perm' && need && !NI[need]) toast('휴대폰이 다시 묻지 않아요. 하루핀 권한 화면에서 직접 바꿔 주세요', '열기', () => { try { NAT.perm('app'); } catch {} });
+    if (type === 'perm' && a === 'health' && NI.healthOk && !NI.health) toast('헬스 커넥트에서 하루핀의 걸음 읽기를 직접 허용해 주세요', '열기', () => { try { NAT.perm('hc'); } catch {} });
+    if (booted) { appSegsAt = 0; if (type === 'resume' || a === 'health') stepsAt = 0; drawMap(); }
+  }
+};
+window.__hpBack = () => {
+  if (!$('#sheetWrap').hidden) { closeSheet(); return true; }
+  if (RP) { stopReplay(); return true; }
+  if (view !== 'map') { show(view === 'set' ? prevView || 'map' : 'map'); return true; }
+  return false;
+};
+async function copyText(text) {
+  if (NAT) { try { NAT.copy(text); return true; } catch { return false; } }
+  try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
+}
+function saveText(name, mime, data) {
+  if (NAT) {
+    let ok = false; try { ok = NAT.save(name, mime, data); } catch {}
+    toast(ok ? `휴대폰 ‘다운로드 › 하루핀’ 폴더에 ${name}을 저장했어요` : '저장하지 못했어요');
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: mime })); a.download = name; document.body.append(a); a.click(); a.remove();
+}
+function natDay(ds) {
+  if (!NAT) return { pts: [], acts: [] };
+  const a = new Date(`${ds}T00:00:00`).getTime();
+  try { const j = JSON.parse(NAT.points(a, a + 864e5) || '{}'); return { pts: Array.isArray(j.pts) ? j.pts : [], acts: Array.isArray(j.acts) ? j.acts : [] }; } catch { return { pts: [], acts: [] }; }
+}
+/* 점과 점 사이의 빠르기와 휴대폰이 알려 준 움직임으로 걷기·뛰기·자전거·버스(차)·지하철을 나눈다.
+   지하철: 땅속이라 위치가 2분 넘게 끊겼다가 700m 넘게 떨어진 곳에서 다시 나타나면. 버스와 승용차·택시는 아직 구분하지 않는다. */
+function moveSegs(ds) {
+  const { pts, acts } = natDay(ds);
+  const P = pts.filter((q) => Array.isArray(q) && q.length >= 6 && q[3] <= 150).sort((x, y) => x[0] - y[0]);
+  const A = acts.filter((x) => Array.isArray(x) && x.length >= 2).sort((x, y) => x[0] - y[0]);
+  const actAt = (t, own) => { let a = own; for (const x of A) { if (x[0] <= t) a = x[1]; else break; } return a; };
+  const segs = []; let cur = null;
+  for (let i = 1; i < P.length; i++) {
+    const p = P[i - 1], q = P[i], dt = (q[0] - p[0]) / 1000;
+    if (dt <= 0) continue;
+    const d = dist({ lat: p[1], lng: p[2] }, { lat: q[1], lng: q[2] }), v = d / dt, a = actAt(p[0], p[5]);
+    let m = null;
+    if (d < 40 && v < 0.5) m = null;
+    else if (dt >= 120 && d >= 700 && v >= 4 && v <= 30) m = 'subway';
+    else if (dt > 900) m = null;
+    else if (a === 'V' || v >= 4.5) m = v >= 33 ? null : 'bus';
+    else if (a === 'B') m = 'bike';
+    else if (a === 'R' || (v >= 2.6 && a !== 'W')) m = 'run';
+    else m = 'walk';
+    if (!m) { cur = null; continue; }
+    if (!cur || cur.m !== m) { cur = { m, pts: [{ lat: p[1], lng: p[2], t: p[0] }], d: 0 }; segs.push(cur); }
+    cur.pts.push({ lat: q[1], lng: q[2], t: q[0] }); cur.d += d;
+  }
+  return segs.filter((s) => s.d >= (s.m === 'walk' || s.m === 'run' ? 40 : 250));
+}
+const moveSum = (segs) => { const o = {}; for (const s of segs) o[s.m] = (o[s.m] || 0) + s.d; return o; };
+const kmTxt = (m) => (m >= 1000 ? `${(m / 1000).toFixed(m >= 10000 ? 0 : 1)}km` : `${Math.max(10, Math.round(m / 10) * 10)}m`);
+const stepKm = (s) => (!s ? 0 : s.m > 0 ? s.m / 1000 : (s.n * 0.7) / 1000);
+const kcalOf = (km) => { const w = num(jget('weight', 0)); return w > 0 && km > 0 ? Math.round(0.75 * w * km) : null; };
+function drawMoves() {
+  if (!map || !window.kakao?.maps?.Polyline) return;
+  const key = RP ? 'replay' : appSegs.map((s) => `${s.m}${s.pts.length}`).join('|');
+  if (key === APLkey) return;
+  APLkey = key; APL.forEach((l) => l.setMap(null)); APL = [];
+  if (RP) return;
+  for (const s of appSegs) {
+    const st = MOVE[s.m];
+    APL.push(new kakao.maps.Polyline({ map, path: s.pts.map(LL), strokeWeight: st[3], strokeColor: st[1], strokeOpacity: 0.88, strokeStyle: st[2], zIndex: 2 }));
+  }
+}
+/* 걸어서(뛰어서·자전거로) 지나간 칸을 발자국 지도에 칠한다. 차·지하철로 지나간 곳은 칠하지 않는다. */
+function footWalk(now) {
+  const f = ftGet(); if (f.off) return;
+  const from = Math.max(f.wt || 0, now.getTime() - 2 * 864e5, f.cut ? new Date(`${f.cut}T00:00:00`).getTime() : 0), found = [];
+  const days = [...new Set([ymd(new Date(from)), ymd(now)])];
+  for (const ds of days) for (const s of moveSegs(ds)) {
+    if (!['walk', 'run', 'bike'].includes(s.m)) continue;
+    for (const q of s.pts) { if (q.t < from) continue; const id = hexOf(q); if (!f.c[id]) { f.c[id] = [ymd(new Date(q.t)), '']; found.push(id); } }
+  }
+  f.wt = now.getTime(); ftSet(f);
+  if (found.length && FDONE) { found.slice(0, 6).forEach(footName); footCelebrate(found, 'walk'); }
+}
+function stepsFetch(ds) {
+  if (!NAT || !NI.health) return;
+  const id = 's' + (++ncbN);
+  NCB[id] = (j) => {
+    if (j && j.ok) { STEPS[ds] = { n: num(j.steps), m: num(j.m), at: Date.now() }; const keep = Object.keys(STEPS).sort().slice(-62); const o = {}; keep.forEach((k) => { o[k] = STEPS[k]; }); STEPS = o; jset('steps', STEPS); }
+    appMoveLine();
+  };
+  try { NAT.steps(ds, id); } catch { delete NCB[id]; }
+}
+function appMoveLine() {
+  const el = $('#appMove'); if (!el) return;
+  if (!IN_APP) { el.hidden = true; return; }
+  const ds = ymd(new Date()), sum = moveSum(appSegs), st = STEPS[ds], parts = [];
+  for (const k of MOVE_ORDER) if (sum[k] >= 50) parts.push(`<span class="mv"><i style="background:${MOVE[k][1]}"></i>${MOVE[k][0]} ${kmTxt(sum[k])}</span>`);
+  if (st && st.n > 0) { const kc = kcalOf(stepKm(st)); parts.push(`<span class="mv st"><svg class="ic"><use href="#i-heart"/></svg>${st.n.toLocaleString('ko-KR')}걸음${kc != null ? ` · 약 ${kc.toLocaleString('ko-KR')}kcal` : ''}</span>`); }
+  el.innerHTML = parts.join('') || `<span class="mv none">${NI.track ? '움직이면 다닌 길이 지도에 쌓여요' : '발자국 자동 기록이 꺼져 있어요'}</span>`;
+  el.hidden = false;
+}
+function appCardShow() {
+  const el = $('#appCard'); if (!el) return;
+  if (!IN_APP) { el.hidden = true; return; }
+  let msg = '', btn = '', act = '';
+  if (!NI.track) { msg = '앱에서는 하루핀을 닫아 둬도 다닌 길과 걸음이 기록돼요. 기록은 이 휴대폰에만 남아요.'; btn = '발자국 자동 기록 켜기'; act = 'on'; }
+  else if (!NI.loc) { msg = '위치를 허용해야 발자국을 기록할 수 있어요.'; btn = '위치 허용하기'; act = 'loc'; }
+  else if (!NI.bg) { msg = '위치를 ‘항상 허용’으로 바꿔야 하루핀을 닫아 둬도 기록돼요. 다음 화면에서 ‘항상 허용’을 골라 주세요.'; btn = '항상 허용으로 바꾸기'; act = 'bg'; }
+  else if (!NI.act) { msg = '‘신체 활동’을 허용하면 걷기와 차 타기를 구분해요.'; btn = '신체 활동 허용하기'; act = 'act'; }
+  else if (!NI.battery) { msg = '갤럭시 절전 때문에 기록이 끊기지 않게 하루핀을 절전에서 빼 주세요.'; btn = '절전에서 빼기'; act = 'battery'; }
+  if (!msg || jget('appCardX', '') === act + ymd(new Date())) { el.hidden = true; return; }
+  el.innerHTML = `<p>${msg}</p><div><button type="button" class="wide" data-a="${act}">${btn}</button><button type="button" class="wide soft" data-x="${act}">나중에</button></div>`;
+  el.hidden = false;
+}
+function appDo(act) {
+  if (!NAT) return;
+  try { if (act === 'on') NAT.track(true); else NAT.perm(act); } catch {}
+}
+function appPanel() {
+  const el = $('#pApp'); if (!el) return;
+  el.hidden = !IN_APP; if (!IN_APP) return;
+  const rows = [
+    ['track', '발자국 자동 기록', NI.track ? (NI.running ? '켜짐 · 기록 중' : '켜짐') : '꺼짐', !!NI.track, NI.track ? '끄기' : '켜기'],
+    ['bg', '위치 ‘항상 허용’', NI.bg ? '허용됨' : NI.loc ? '앱을 쓸 때만 허용됨' : '허용 안 됨', !!NI.bg, '바꾸기'],
+    ['act', '걷기·차 구분 (신체 활동)', NI.act ? '허용됨' : '허용 안 됨', !!NI.act, '허용'],
+    ['notif', '알림 (기록 중 표시)', NI.notif ? '허용됨' : '허용 안 됨', !!NI.notif, '허용'],
+    ['health', '걸음 수 (헬스 커넥트)', !NI.healthOk ? '안드로이드 14 이상에서 돼요' : NI.health ? '허용됨' : '허용 안 됨', !!NI.health || !NI.healthOk, '허용'],
+    ['battery', '배터리 절전 예외', NI.battery ? '예외로 됨' : '절전 대상', !!NI.battery, '바꾸기'],
+  ];
+  $('#appRows').innerHTML = rows.map(([k, name, st, ok, b]) => `<div class="arow"><span class="ad${ok ? ' ok' : ''}"></span><div><b>${name}</b><small>${st}</small></div>${k === 'track' || !ok ? `<button type="button" class="chip" data-ap="${k}">${b}</button>` : ''}</div>`).join('');
+  if (document.activeElement !== $('#appW')) $('#appW').value = num(jget('weight', 0)) || '';
+  $('#appVer').textContent = `하루핀 앱 ${NI.v || ''} · 다닌 길은 이 휴대폰 안에만 저장돼요`;
+}
+/* 앱이 모은 발자국으로 출근·퇴근 시각을 알아내 적는다 (하루핀을 닫아 둔 사이에 도착했어도). */
+async function appAutoCheck() {
+  if (!IN_APP || !NI.track || !booted || !hasMain() || appBusy) return;
+  const now = new Date(), ds = ymd(now), t = today(now), r = S.radius || 250;
+  if (t.cin && t.cout) return;
+  const P = natDay(ds).pts.filter((q) => Array.isArray(q) && q[3] <= 200).sort((x, y) => x[0] - y[0]).map((q) => ({ lat: q[1], lng: q[2], t: q[0] }));
+  if (!P.length) return;
+  const lastIn = MK() === 'shop' ? Math.max(15, Math.floor(toMin(S.end) / 60) - 1) : 15;
+  const nearW = (q) => hasPos(S.work) && dist(q, S.work) <= r, nearH = (q) => hasPos(S.home) && dist(q, S.home) <= r;
+  appBusy = true;
+  try {
+    if (!t.cin && isWorkday(now)) {
+      const a = P.find((q) => { const h = new Date(q.t).getHours(); return h >= 5 && h < lastIn && nearW(q); });
+      if (a) await doCheck('출근', '위치', new Date(a.t), a);
+    }
+    const t2 = today(now);
+    if (t2.cin && !t2.cout) {
+      const cinT = new Date(`${ds}T${t2.cin.time}:00`).getTime();
+      let left = cinT; for (const q of P) if (q.t >= cinT && nearW(q)) left = q.t;
+      const h = P.find((q) => q.t > left && new Date(q.t).getHours() >= 12 && nearH(q));
+      if (h) await doCheck('퇴근', '위치', new Date(h.t), h);
+    }
+  } finally { appBusy = false; }
+}
+function appTick(now) {
+  if (!IN_APP) return;
+  if (!appSegsAt || Date.now() - appSegsAt > 50000) {
+    appSegsAt = Date.now(); appSegs = moveSegs(ymd(now)); footWalk(now);
+    if (booted) appAutoCheck();
+  }
+  if (NI.health && (!stepsAt || Date.now() - stepsAt > 10 * 60000)) { stepsAt = Date.now(); stepsFetch(ymd(now)); const y = new Date(now); y.setDate(y.getDate() - 1); if (!STEPS[ymd(y)]) stepsFetch(ymd(y)); }
+  drawMoves(); appMoveLine();
+}
+function appDiary(date) {
+  if (!IN_APP) return [];
+  const sm = moveSum(moveSegs(date)), mv = MOVE_ORDER.filter((k) => sm[k] >= 100).map((k) => `${MOVE[k][0]} ${kmTxt(sm[k])}`), st = STEPS[date], out = [];
+  if (st && st.n > 0) { const kc = kcalOf(stepKm(st)); out.push(`${st.n.toLocaleString('ko-KR')}걸음 걸었어요${kc != null ? ` (약 ${kc.toLocaleString('ko-KR')}kcal)` : ''}.`); }
+  if (mv.length) out.push(`이동: ${mv.join(' · ')}.`);
+  return out;
+}
+
 /* ---------- 내 위치와 자동 출퇴근 ---------- */
 function locate(force) {
   return new Promise((res) => {
@@ -1125,11 +1335,11 @@ async function autoCheck() {
     asked = 'out' + t.date; ask('집에 도착했어요', `오늘 ${IN} 기록이 없어요. ${ro(OUT)} 기록할까요?`, OUT, () => doCheck('퇴근', '위치'));
   }
 }
-async function doCheck(kind, via) {
-  const now = new Date(), t = today(now), done = kind === '출근' ? t.cin : t.cout;
+async function doCheck(kind, via, at, pos) {
+  const now = at || new Date(), t = today(now), done = kind === '출근' ? t.cin : t.cout;
   if (done) { toast(`오늘 ${eun(KN(kind))} ${done.time}에 기록했어요`, '고치기', () => editSheet(done)); return; }
   const fare = num(S.fare);
-  const rec = { id: rid(), date: ymd(now), time: hm(now), kind, place: kind === '출근' ? mainName() : S.home.name || '집', amount: fare ? -fare : 0, memo: fare ? S.fareMemo || '교통비' : '', claim: false, via, lat: GPS?.lat ?? null, lng: GPS?.lng ?? null };
+  const rec = { id: rid(), date: ymd(now), time: hm(now), kind, place: kind === '출근' ? mainName() : S.home.name || '집', amount: fare ? -fare : 0, memo: fare ? S.fareMemo || '교통비' : '', claim: false, via, lat: (pos || GPS)?.lat ?? null, lng: (pos || GPS)?.lng ?? null };
   R.push(rec); saveCache(); render(); drawMap();
   let j = null;
   try { j = await send(kind === '출근' ? 'checkin' : 'checkout', { id: rec.id, date: rec.date, time: rec.time, lat: rec.lat, lng: rec.lng, via }); }
@@ -1574,7 +1784,7 @@ function diarySheet(date, focusLine) {
     <form class="line" id="dyLine" style="margin:12px 0 0"><input id="dyIn" maxlength="80" value="${esc(L[date] || '')}" placeholder="${day} 한 줄 (예: 비 오는 퇴근길)" aria-label="${day} 한 줄 남기기"><button aria-label="한 줄 저장"><svg class="ic"><use href="#i-check"/></svg></button></form>
     <div class="acts2">${canPlay ? '<button class="wide soft" id="rAgain"><svg class="ic"><use href="#i-play"/></svg>다시 보기</button>' : ''}<button class="wide" id="rCopy"><svg class="ic"><use href="#i-copy"/></svg>일기 복사</button></div>`, (el) => {
     el.querySelector('#rAgain')?.addEventListener('click', () => { closeSheet(); startReplay(date); });
-    el.querySelector('#rCopy').onclick = async () => { try { await navigator.clipboard.writeText(`${who} (하루핀)\n${diary(date)}`); toast('거울 일기를 복사했어요'); } catch { toast('복사하지 못했어요'); } };
+    el.querySelector('#rCopy').onclick = async () => { toast((await copyText(`${who} (하루핀)\n${diary(date)}`)) ? '거울 일기를 복사했어요' : '복사하지 못했어요'); };
     el.querySelector('#dyLine').addEventListener('submit', async (e) => {
       e.preventDefault(); const inp = el.querySelector('#dyIn'), had = !!L[date]; inp.blur();
       await saveLine(date, inp.value);
@@ -1617,6 +1827,7 @@ function diary(date) {
   if (bizDay) { if (mineDay > 0) s.push(`밥·커피 같은 내 돈은 ${approx(mineDay)}을 썼어요.`); }
   else if (earned > 0) s.push(earned - spent >= 0 ? `하루 동안 ${approx(earned)}을 벌고 ${approx(spent)}을 써서 손에 ${approx(earned - spent)}이 남았어요.` : `하루 동안 ${approx(earned)}을 벌고 ${approx(spent)}을 써서 ${approx(spent - earned)}을 더 썼어요.`);
   else s.push(`쓴 돈은 ${approx(spent)}이에요.`);
+  s.push(...appDiary(date));
   const fnew = footNewOn(date); if (fnew) s.push(`새 땅 ${fnew}칸을 밝혔어요.`);
   if (L[date]) s.push(`${isT ? '오늘' : '그날'} 한 줄: “${L[date]}”`);
   return `${isT ? '오늘' : mdOf(date)} 거울 속 ${S.name ? S.name + '님은' : '나는'} ${s.join(' ')}`;
@@ -2197,7 +2408,7 @@ function fillSettings() {
   $('#sWage').value = money(S.wage); $('#sBudget').value = money(S.budget); $('#sMonthIn').value = money(S.monthIn); $('#sTax').value = num(S.taxPct) || '';
   $('#sHourVal').value = num(S.hourVal) ? money(S.hourVal) : ''; $('#sHourVal').placeholder = `${money(MINWAGE(new Date()))} (최저임금)`;
   setModeUI(MK());
-  $('#pInvite').hidden = !mapKey(); $('#bkRow').hidden = !LOCAL(); $('#bReconnect').hidden = LOCAL(); $('#bInstHelp').hidden = !canGuideInstall();
+  $('#pInvite').hidden = !mapKey(); $('#bkRow').hidden = !LOCAL(); $('#bReconnect').hidden = LOCAL(); $('#bInstHelp').hidden = !canGuideInstall(); $('#bToApp').hidden = IN_APP || !isAndroid() || LOCAL(); appPanel();
   $('#outTitle').textContent = LOCAL() ? '백업·내보내기' : '내보내기';
   $('#outNote').textContent = LOCAL() ? '기록은 이 휴대폰 안에만 있어요. 백업 파일을 만들어 두면 새 휴대폰에서 그대로 불러올 수 있어요.' : '기록은 모두 내 구글 시트(하루핀 수첩)에 있어요. 이번 달 것만 엑셀 파일로 받을 수도 있어요.';
   const kk = mapKey() ? (kakaoReady ? ' · 카카오 지도 켜짐' : ' · 카카오 지도 확인 필요') : LOCAL() ? ' · 지도 열쇠 없음' : ' · 카카오 키 없음';
@@ -2276,15 +2487,27 @@ $('#bReconnect').onclick = () => showSetup(true);
 $('#bInvite').onclick = async () => {
   const url = `${location.origin}${location.pathname}#m=${encodeURIComponent(mapKey())}`, text = '하루핀: 거울 속 내가 나의 하루를 따라 해요. 링크를 누르면 설치까지 차례로 안내해 줘요. 기록은 각자 휴대폰에만 저장돼요.';
   try { if (navigator.share) { await navigator.share({ title: '하루핀', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(`${text}\n${url}`); toast('초대 링크를 복사했어요. 카카오톡에 붙여 넣어 보내요'); } catch { toast('복사하지 못했어요'); }
+  toast((await copyText(`${text}\n${url}`)) ? '초대 링크를 복사했어요. 카카오톡에 붙여 넣어 보내요' : '복사하지 못했어요');
 };
 $('#bBackup').onclick = () => {
   const data = JSON.stringify({ app: 'harupin', v: 1, at: new Date().toISOString(), db: dbGet(), foot: jget('foot', null) });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = `하루핀_백업_${ymd(new Date())}.json`; document.body.append(a); a.click(); a.remove();
+  saveText(`하루핀_백업_${ymd(new Date())}.json`, 'application/json', data);
   toast('백업 파일을 만들었어요. 내 파일 앱의 다운로드에 있어요');
 };
 $('#bRestore').onclick = () => $('#fRestore').click();
 $('#footPill').onclick = footSheet;
+$('#appCard').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.x != null) { jset('appCardX', b.dataset.x + ymd(new Date())); $('#appCard').hidden = true; return; } appDo(b.dataset.a); });
+$('#pApp').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ap]'); if (b && NAT) { try { if (b.dataset.ap === 'track') NAT.track(!NI.track); else NAT.perm(b.dataset.ap); } catch {} return; }
+  if (e.target.closest('#appWSave')) { const w = Math.round(num($('#appW').value) * 10) / 10; if (w && (w < 20 || w > 250)) { toast('몸무게를 다시 확인해 주세요'); return; } jset('weight', w || 0); toast(w ? `몸무게 ${w}kg으로 칼로리를 어림할게요` : '몸무게를 지웠어요'); appMoveLine(); return; }
+  if (e.target.closest('#appHC') && NAT) { try { NAT.perm('hc'); } catch {} return; }
+  if (e.target.closest('#appPerm') && NAT) { try { NAT.perm('app'); } catch {} return; }
+  if (e.target.closest('#appWipe') && NAT) ask('다닌 길을 지울까요?', '이 휴대폰에 남은 다닌 길(발자국 점)을 모두 지워요. 쓴 돈·출퇴근 같은 기록과 발자국 지도의 칸은 그대로예요.', '지우기', () => { try { NAT.wipe(); } catch {} appSegsAt = 0; APLkey = '#'; drawMap(); toast('다닌 길을 지웠어요'); });
+});
+$('#bToApp').onclick = () => {
+  const q = new URLSearchParams({ k: CFG.k || '', u: CFG.u || '', m: mapKey() || '' }).toString();
+  location.href = `intent://open?${q}#Intent;scheme=harupin;package=io.github.jiwoobum.harupin;S.browser_fallback_url=${encodeURIComponent(APK_URL)};end`;
+};
 $('#fRestore').addEventListener('change', async (e) => {
   const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
   let j = null; try { j = JSON.parse(await f.text()); } catch {}
@@ -2377,7 +2600,7 @@ $('#bInstHelp').onclick = () => {
 $('#bExport').onclick = () => {
   const ym = ymOf(new Date()), rows = R.filter((r) => r.date.slice(0, 7) === ym).sort((a, b) => (`${a.date}${a.time}` > `${b.date}${b.time}` ? 1 : -1)), q = (s) => `"${String(s ?? '').replace(/"/g, '""')}"`;
   const csv = '﻿' + ['날짜,시간,종류,장소,금액,메모,회사청구,입력'].concat(rows.map((r) => [r.date, r.time, r.kind, r.place, num(r.amount), r.memo, r.claim ? '예' : '', r.via].map(q).join(','))).join('\r\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `하루핀_${ym}.csv`; document.body.append(a); a.click(); a.remove();
+  saveText(`하루핀_${ym}.csv`, 'text/csv', csv);
 };
 
 /* ---------- 연결 ---------- */
@@ -2405,7 +2628,7 @@ $('#setupForm').addEventListener('submit', async (e) => {
 let installEvt = null, instDone = false;
 const isAndroid = () => /Android/i.test(navigator.userAgent);
 const isStandalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch { return false; } };
-const canGuideInstall = () => isAndroid() && !isStandalone() && !/KAKAOTALK/i.test(navigator.userAgent);
+const canGuideInstall = () => isAndroid() && !isStandalone() && !/KAKAOTALK/i.test(navigator.userAgent) && !window.HarupinNative;
 function installSteps() {
   const sam = /SamsungBrowser/i.test(navigator.userAgent);
   const st = sam ? ['화면 오른쪽 아래 <b>≡</b>(메뉴)를 눌러요', '<b>현재 페이지 추가</b>를 눌러요', '<b>홈 화면</b>을 고르고 <b>추가</b>를 눌러요']
@@ -2525,6 +2748,7 @@ async function boot() {
   startApp();
 }
 async function startApp() {
+  if (IN_APP) natInfo();
   $('#onb').hidden = true; $('#setup').hidden = true;
   $('#app').hidden = false; $('#tabs').hidden = false; show('map');
   const ok = await reload();
@@ -2534,6 +2758,7 @@ async function startApp() {
   const act = new URLSearchParams(location.search).get('act');
   await locate();
   drawMap(); focusMe();
+  if (IN_APP) { natInfo(); appPanel(); appCardShow(); appSegsAt = 0; await appAutoCheck(); }
   if (act === 'checkin' || act === 'checkout') { try { history.replaceState(null, '', location.pathname); } catch {} doCheck(act === 'checkin' ? '출근' : '퇴근', '루틴'); }
   else autoCheck();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
