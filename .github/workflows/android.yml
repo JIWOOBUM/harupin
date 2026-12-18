@@ -25,7 +25,7 @@ jobs:
         run: |
           cp app/build/outputs/apk/release/app-release.apk harupin.apk
           ls -la harupin.apk
-          TAG="app-v0.1.${{ github.run_number }}"
+          TAG="app-v1.0.${{ github.run_number }}"
           gh release create "$TAG" harupin.apk --repo "${{ github.repository }}" --target "${{ github.sha }}" \
-            --title "하루핀 앱 0.1.${{ github.run_number }} (시험판)" \
-            --notes "누농님 휴대폰 시험판. 받는 곳: https://github.com/${{ github.repository }}/releases/latest/download/harupin.apk" --latest
+            --title "하루핀 앱 1.0.${{ github.run_number }} (최종판)" \
+            --notes "누농님 개인용 최종판(웹 + 앱 정리본). 받는 곳: https://github.com/${{ github.repository }}/releases/latest/download/harupin.apk" --latest
